@@ -43,6 +43,29 @@ class TestBlocks:
     def test_program_drop_is_not_a_block(self):
         assert lint_code("program drop foo") == []
 
+    def test_capture_program_drop_is_not_a_block(self):
+        # The usual idiom before `program define`; the prefix used to make the
+        # linter read `program` as the sub-command and report a missing `end`.
+        code = "capture program drop addres\nprogram define addres\n    args post\nend\n"
+        assert lint_code(code) == []
+
+    def test_prefixed_program_drop_variants_are_clean(self):
+        for prefix in ("cap", "capt", "captu", "capture", "qui", "capture noisily", "cap:"):
+            assert lint_code(f"{prefix} program drop foo") == [], prefix
+
+    def test_prefixed_program_define_still_opens_a_block(self):
+        assert _rules("quietly program define foo\n regress y x") == ["missing-end"]
+
+    def test_input_after_dropped_program_is_not_inside_a_block(self):
+        # A bogus open `program` from `capture program drop` used to make a
+        # top-level `input` look like it sat inside a program.
+        code = (
+            "capture program drop kwcount\n"
+            "program define kwcount\n    di 1\nend\n"
+            "clear\ninput str20 s\n\"a\"\nend\n"
+        )
+        assert lint_code(code) == []
+
     def test_bare_mata_block_without_end(self):
         assert _rules("mata") == ["missing-end"]
 

@@ -314,6 +314,179 @@ class TestLastErrorLine:
         """Empty transcript yields an empty message."""
         assert runner._last_error_line("") == ""
 
+    # The transcripts below are taken from real agent runs (Stata 18 MP).
+
+    def test_wrapped_paragraph_is_joined(self):
+        transcript = (
+            ". ivregress 2sls price (mpg weight = turn)\n"
+            "equation not identified; must have at least as many instruments not in\n"
+            "the regression as there are instrumented variables\n"
+            "r(481);\n"
+            "r(481);"
+        )
+        assert runner._last_error_line(transcript, 481) == (
+            "equation not identified; must have at least as many instruments not in "
+            "the regression as there are instrumented variables"
+        )
+
+    def test_two_line_err_message_is_joined(self):
+        transcript = (
+            ". estimates store rem\n"
+            ". hausman fe rem\n"
+            "no coefficients in common; specify equations(matchlist)\n"
+            "for problems with different equation names.\n"
+            "r(498);"
+        )
+        assert runner._last_error_line(transcript, 498) == (
+            "no coefficients in common; specify equations(matchlist) "
+            "for problems with different equation names."
+        )
+
+    def test_command_output_above_the_error_is_not_joined(self):
+        transcript = (
+            ". foreach k in 1 3 5 {\n"
+            "  2.  qui teffects nnmatch (lnwage x) (u), atet nneighbor(`k')\n"
+            "  3.  di \"k=`k' b=\" %6.4f _b[ATET:r1vs0.u]\n"
+            "  4. }\n"
+            "NN exact-race bias-adj k=5 b=0.1564 se=0.0238\n"
+            "fewer than 10 exact matches for observation 434; use option osample() to\n"
+            "identify all observations with deficient matches\n"
+            "r(459);"
+        )
+        assert runner._last_error_line(transcript, 459) == (
+            "fewer than 10 exact matches for observation 434; use option osample() to "
+            "identify all observations with deficient matches"
+        )
+
+    def test_table_above_the_error_is_not_joined(self):
+        transcript = (
+            ". estat icc\n"
+            "Intraclass correlation\n"
+            "------------------------------------------------------------------\n"
+            "                       Level |        ICC   Std. err.\n"
+            "-----------------------------+------------------------------------\n"
+            "Maximum number of iterations exceeded.\n"
+            "r(498);"
+        )
+        assert runner._last_error_line(transcript, 498) == "Maximum number of iterations exceeded."
+
+    def test_long_path_hanging_indent_and_wrap(self):
+        """No echo, a hanging indent, and a `> ` break inside the path."""
+        transcript = (
+            "file\n"
+            "    /private/tmp/scratchpad/pyprobe/a_rather_long_d\n"
+            "    > irectory_name_that_wraps/another_long_segment/missing_file.dta not\n"
+            "    found\n"
+            "r(601);"
+        )
+        assert runner._last_error_line(transcript, 601) == (
+            "file /private/tmp/scratchpad/pyprobe/a_rather_long_directory_name_that_wraps"
+            "/another_long_segment/missing_file.dta not found"
+        )
+
+    def test_wrapped_path_is_extracted_into_typed_field(self):
+        transcript = (
+            ". merge m:1 seqn using \"/private/tmp/a-very-long-directory/3078b12f-d134-4963-affe-2\n"
+            "> e5/scratchpad/fix_survival/sw.dta\", nogen keep(match)\n"
+            "file /private/tmp/a-very-long-directory/3078b12f-d134-4963-affe-2e5/scratchpad/fix_su\n"
+            "> rvival/sw.dta not found\n"
+            "r(601);"
+        )
+        err = runner._build_error(601, transcript, "merge m:1 seqn using x", None)
+        assert err.path == "/private/tmp/a-very-long-directory/3078b12f-d134-4963-affe-2e5/scratchpad/fix_survival/sw.dta"
+        assert err.message.endswith("fix_survival/sw.dta not found")
+
+    def test_interrupted_display_keeps_only_the_error(self):
+        transcript = (
+            '. di "both " %20.0g _b[L.n] " cons+1979=" %20.0g _b[_cons]+_b[1\n'
+            "> 979.year]\n"
+            "both  .755616138071339538 cons+1979=[1\n"
+            "> 979.year] not found\n"
+            "r(111);"
+        )
+        assert runner._last_error_line(transcript, 111) == "[1979.year] not found"
+
+    def test_interrupted_display_equation_not_found(self):
+        transcript = (
+            '. di "CND " %18.12g _b[x:_cons] " " %18.12g _b[sigma2:_cons]\n'
+            "CND      1.96946798723      .452278270794 equation sigma2 no\n"
+            "> t found\n"
+            "r(111);"
+        )
+        assert runner._last_error_line(transcript, 111) == "equation sigma2 not found"
+
+    def test_plain_variable_not_found_is_unchanged(self):
+        transcript = ". regress wage uniom grade\nvariable uniom not found\nr(111);"
+        assert runner._last_error_line(transcript, 111) == "variable uniom not found"
+
+    def test_mata_error_reports_the_raising_frame(self):
+        transcript = (
+            ". qui actest, lags(1)\n"
+            "               minbw95():  3301  subscript invalid\n"
+            "                 <istmt>:     -  function returned error\n"
+            "r(3301);"
+        )
+        assert runner._last_error_line(transcript, 3301) == "minbw95(): subscript invalid"
+
+    def test_mata_block_error_at_top_level(self):
+        transcript = (
+            ". mata:\n"
+            "------------------------------------------------- mata (type end to exit) -----\n"
+            ": a = (1000, 1000, 1000)\n"
+            ": for (it=1; it<=200; it++) {\n"
+            ">     g = nb*(digamma(A) :- digamma(a) + ml)\n"
+            "> }\n"
+            "                 <istmt>:  3499  nb not found\n"
+            "(9 lines skipped)\n"
+            "-------------------------------------------------------------------------------\n"
+            "r(3499);"
+        )
+        assert runner._last_error_line(transcript, 3499) == "nb not found"
+
+    def test_python_block_reports_the_exception(self):
+        transcript = (
+            ". python:\n"
+            "----------------------------------------------- python (type end to exit) -----\n"
+            ">>> def f(x):\n"
+            '  File "<stdin>", line 1\n'
+            "    def f(x):\n"
+            "             ^\n"
+            "IndentationError: expected an indented block after function definition on line 1\n"
+            "(3 lines skipped)\n"
+            "-------------------------------------------------------------------------------\n"
+            "r(7102);"
+        )
+        assert runner._last_error_line(transcript, 7102) == (
+            "IndentationError: expected an indented block after function definition on line 1"
+        )
+
+    def test_python_error_while_loading_an_ado(self):
+        transcript = (
+            ". _ddml_nnls lnwage cv_ols cv_lasso if fold<., stata\n"
+            '  File "<stdin>", line 1\n'
+            "    def py_get_stack_weights(yvar,xvars,touse,wvar,finalest,stype):\n"
+            "                                                                   ^\n"
+            "IndentationError: expected an indented block after function definition on line 1\n"
+            "(168 lines skipped)\n"
+            "(error occurred while loading _ddml_nnls.ado)\n"
+            "r(7102);"
+        )
+        assert runner._last_error_line(transcript, 7102) == (
+            "IndentationError: expected an indented block after function definition "
+            "on line 1 (while loading _ddml_nnls.ado)"
+        )
+
+    def test_earlier_captured_error_is_not_reported(self):
+        transcript = (
+            ". capture noisily regress y nosuch\n"
+            "variable nosuch not found\n"
+            "r(111);\n"
+            ". xtreg y x, fe\n"
+            "must specify panelvar; use xtset\n"
+            "r(459);"
+        )
+        assert runner._last_error_line(transcript, 459) == "must specify panelvar; use xtset"
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # _parse_failure_transcript
@@ -1239,3 +1412,18 @@ def test_resolve_working_dir_returns_path_type(tmp_path):
         origin_path=None, working_dir=str(tmp_path), use_origin_workdir=True
     )
     assert isinstance(out, Path)
+
+
+class TestMataOperatorFrame:
+    def test_operator_frame(self):
+        transcript = (
+            ". mata: x = (1,2) * (3,4)\n"
+            "                 *:  3200  conformability error\n"
+            "                 <istmt>:     -  function returned error\n"
+            "r(3200);"
+        )
+        assert runner._last_error_line(transcript, 3200) == "*: conformability error"
+
+    def test_indented_number_line_without_mata_trace_is_not_a_frame(self):
+        transcript = ". tab x\n    Total:   12   observations\nno observations\nr(2000);"
+        assert runner._last_error_line(transcript, 2000) == "no observations"

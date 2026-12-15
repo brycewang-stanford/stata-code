@@ -33,7 +33,12 @@ _WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 # Prefixes stripped before reading a command token (mirrors policy._PREFIXES,
 # kept local so the two modules can diverge).
 _PREFIXES: frozenset[str] = frozenset(
-    {"capture", "cap", "quietly", "quiet", "quie", "qui", "noisily", "noisi", "nois", "noi", "by", "bysort"}
+    {
+        "capture", "captur", "captu", "capt", "cap",
+        "quietly", "quietl", "quiet", "quie", "qui",
+        "noisily", "noisil", "noisi", "nois", "noi",
+        "by", "bysort",
+    }
 )
 
 # `program` sub-commands that do NOT open a block.
@@ -69,20 +74,28 @@ def _strip_comment(line: str) -> str:
     return _LINE_COMMENT_RE.sub("", line)
 
 
-def _command_token(line: str) -> str | None:
-    """First real command token on a line, after stripping known prefixes."""
+def _strip_prefixes(line: str) -> str:
+    """The line from its first real command token on, prefixes removed.
+
+    ``capture program drop foo`` -> ``program drop foo``.
+    """
     rest = line.strip()
     while rest:
         match = _WORD_RE.match(rest)
         if match is None:
-            return None
+            return rest
         word = match.group(0).lower()
+        if word not in _PREFIXES:
+            return rest
         after = rest[match.end() :].lstrip()
-        if word in _PREFIXES:
-            rest = after[1:].lstrip() if after.startswith(":") else after
-            continue
-        return word
-    return None
+        rest = after[1:].lstrip() if after.startswith(":") else after
+    return rest
+
+
+def _command_token(line: str) -> str | None:
+    """First real command token on a line, after stripping known prefixes."""
+    match = _WORD_RE.match(_strip_prefixes(line))
+    return match.group(0).lower() if match else None
 
 
 def _check_braces(lines: list[str]) -> list[LintFinding]:
@@ -209,7 +222,9 @@ def _check_program_blocks(lines: list[str]) -> list[LintFinding]:
 
 
 def _opens_program(stripped: str) -> bool:
-    tokens = stripped.split()
+    # Read the sub-command after any prefix: in `capture program drop foo` the
+    # second token of the raw line is `program`, not `drop`.
+    tokens = _strip_prefixes(stripped).split()
     if len(tokens) < 2:
         # bare `program` is a syntax error, not a block opener we can trust
         return False

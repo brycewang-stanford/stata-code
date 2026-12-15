@@ -1249,6 +1249,11 @@ def _failure_tail(error_text: str) -> str:
     return error_text
 
 
+def _unwrapped(text: str) -> str:
+    """The transcript with Stata's `> ` line-wrap fragments spliced back."""
+    return "\n".join(_unwrap_fragments(text.splitlines()))
+
+
 def _build_error(
     rc: int,
     error_message: str,
@@ -1258,13 +1263,13 @@ def _build_error(
     working_dir: Path | None = None,
     extra_dirs: Sequence[Path] = (),
 ) -> ErrorInfo:
-    short_msg = _last_error_line(error_message) if error_message else ""
+    short_msg = _last_error_line(error_message, rc) if error_message else ""
     kind = classify_error(rc, short_msg)
     # Read the failing command's own output first; fall back to the whole
     # transcript for a field it does not name.
-    typed = _extract_typed_fields(kind, _failure_tail(error_message))
+    typed = _extract_typed_fields(kind, _unwrapped(_failure_tail(error_message)))
     if any(value is None for value in typed.values()):
-        whole = _extract_typed_fields(kind, error_message)
+        whole = _extract_typed_fields(kind, _unwrapped(error_message))
         typed = {key: value if value is not None else whole[key] for key, value in typed.items()}
     suggs = suggestions_for(
         kind,
@@ -1339,34 +1344,168 @@ _TRANSCRIPT_BOILERPLATE_RE = re.compile(
 )
 
 
-def _last_error_line(error_text: str) -> str:
-    """Extract the most informative line from a Stata error transcript.
+# A Stata line wrap: the continuation fragment starts with "> " (possibly
+# indented, inside a hanging-indent error paragraph). Python's ">>> " prompt
+# does not match: the character after the first ">" must be a space.
+_WRAP_FRAGMENT_RE = re.compile(r"^\s*> ")
+_RC_LINE_RE = re.compile(r"^\s*r\(-?\d+\);\s*$")
+# Lines Stata prints inside a failure that carry no diagnosis of their own.
+_SKIPPED_LINES_RE = re.compile(r"^\(\d+ lines? skipped\)$")
+_HLINE_RE = re.compile(r"^-{10,}$")
+# Loop / program body echo: `  3.   regress y x`.
+_NUMBERED_ECHO_RE = re.compile(r"^\s*\d+\.\s")
+# Mata traceback frame: `   minbw95():  3301  subscript invalid`. The first
+# frame with a number is where the error was raised; the rest unwind.
+# The frame may be a function (`minbw95()`), an operator (`*`) or `<istmt>`.
+_MATA_FRAME_RE = re.compile(r"^\s+(\S+):\s+(\d+)\s+(\S.*?)\s*$")
+# Every Mata trace ends at the statement level; without it, nothing is a frame.
+_MATA_ISTMT_RE = re.compile(r"^\s+<istmt>:")
+_PY_TRACEBACK_RE = re.compile(r'^(?:Traceback \(most recent call last\):|\s*File "[^"]*", line \d+)')
+_PY_EXCEPTION_RE = re.compile(
+    r"^([A-Za-z_][\w.]*(?:Error|Exception|Exit|Interrupt|Warning))(?::\s*(.*))?$"
+)
+_ADO_LOAD_RE = re.compile(r"^\(error occurred while loading (\S+)\)$")
+# The object a "not found" error names. A failing `display` prints whatever it
+# had produced so far and then the error on the same line ("b=0.15[1979.year]
+# not found"), so the error is the tail of the line, not the whole of it.
+# Most specific form first: a bare `\S+` would also swallow the display
+# output glued to the front of `[1979.year]`.
+_NOT_FOUND_TAIL_RES = (
+    re.compile(r"(?:equation|matrix|scalar|variable)\s+\S+\s+not found$"),
+    re.compile(r"\[[^\]\s]+\]\s+not found$"),
+    re.compile(r"\S+\s+not found$"),
+)
+_ERROR_MESSAGE_MAX = 600
 
-    For single-line errors the text is short; we just take the first line.
-    For multi-line transcripts the actual error sentence ("variable X not
-    found") sits AFTER the last `. <cmd>` echo and BEFORE the `r(NN);` rc
-    line. Return that sentence so agents see the diagnosis, not the echoed
-    command and not Stata's `end of do-file` epilogue.
+
+def _unwrap_fragments(lines: list[str]) -> list[str]:
+    """Splice every `> ` wrap fragment back onto the line it continues."""
+    out: list[str] = []
+    for ln in lines:
+        if out and _WRAP_FRAGMENT_RE.match(ln):
+            out[-1] = _join_continuation(out[-1], ln.lstrip()[len(_CONTINUATION_PREFIX) :])
+        else:
+            out.append(ln)
+    return out
+
+
+def _error_region(error_text: str) -> tuple[list[str], int | None]:
+    """Lines between the failing command's echo and its `r(NN);`, unwrapped.
+
+    Returns the region and the index (into the unwrapped transcript) of the
+    echo, or None when the transcript has no echo.
     """
-    lines = [ln for ln in error_text.splitlines() if ln]
+    lines = _unwrap_fragments(error_text.splitlines())
+    echo = None
+    for i in range(len(lines) - 1, -1, -1):
+        if lines[i].startswith(". ") and lines[i][2:].strip():
+            echo = i
+            break
+    start = 0 if echo is None else echo + 1
+    stop = len(lines)
+    for i in range(start, len(lines)):
+        if _RC_LINE_RE.match(lines[i]):
+            stop = i
+            break
+    region = []
+    for ln in lines[start:stop]:
+        s = ln.strip()
+        if _SKIPPED_LINES_RE.match(s) or _HLINE_RE.match(s) or _TRANSCRIPT_BOILERPLATE_RE.match(s):
+            continue
+        region.append(ln.rstrip())
+    return region, echo
+
+
+def _mata_error(region: list[str]) -> str | None:
+    if not any(_MATA_ISTMT_RE.match(ln) for ln in region):
+        return None
+    for ln in region:
+        m = _MATA_FRAME_RE.match(ln)
+        if m:
+            where, _code, what = m.groups()
+            return what if where == "<istmt>" else f"{where}: {what}"
+    return None
+
+
+def _python_error(region: list[str]) -> str | None:
+    if not any(_PY_TRACEBACK_RE.match(ln) for ln in region):
+        return None
+    exc = next((ln.strip() for ln in reversed(region) if _PY_EXCEPTION_RE.match(ln.strip())), None)
+    if exc is None:
+        return None
+    loading = next((m.group(1) for ln in region if (m := _ADO_LOAD_RE.match(ln.strip()))), None)
+    return f"{exc} (while loading {loading})" if loading else exc
+
+
+def _is_paragraph_boundary(ln: str) -> bool:
+    s = ln.strip()
+    return (
+        not s
+        or ln.startswith(". ")
+        or bool(_NUMBERED_ECHO_RE.match(ln))
+        or "|" in s
+        or s.startswith(("note:", "---", ">>>", "..."))
+    )
+
+
+def _error_paragraph(region: list[str]) -> str | None:
+    """The error sentence, with the lines Stata wrapped it over joined.
+
+    Walk up from the last line. A line belongs to the paragraph above it when
+    it is indented (Stata's hanging indent) or when it starts in lower case and
+    the line above stops mid-sentence: either cut at the line width or carrying
+    a `;` clause ("no coefficients in common; specify ..." / "for problems
+    with ..."). Output lines from the failing command end the walk.
+    """
+    idx = [i for i, ln in enumerate(region) if ln.strip()]
+    if not idx:
+        return None
+    i = idx[-1]
+    parts = [region[i]]
+    while i > 0:
+        prev, cur = region[i - 1], parts[0]
+        if _is_paragraph_boundary(prev):
+            break
+        indented = cur[:1].isspace()
+        tail = prev.rstrip()
+        continues = (
+            cur.lstrip()[:1].islower()
+            and not tail.endswith((".", "!", "?", ":"))
+            and (len(tail) >= 60 or ";" in tail)
+        )
+        if not (indented or continues):
+            break
+        parts.insert(0, prev)
+        i -= 1
+    return " ".join(part.strip() for part in parts)
+
+
+def _last_error_line(error_text: str, rc: int | None = None) -> str:
+    """The diagnosis from a Stata error transcript, as one sentence.
+
+    The error sits after the failing command's `. <cmd>` echo and before its
+    `r(NN);` line. Stata wraps it over several lines (a long path, a two-line
+    `di as err`), so the lines are joined; Mata and Python failures are reduced
+    to the frame or exception that raised them, not the unwinding trace.
+    """
+    lines = [ln for ln in error_text.splitlines() if ln.strip()]
     if not lines:
         return ""
-    if not any(ln.startswith(". ") for ln in lines):
+    region, echo = _error_region(error_text)
+    message = _mata_error(region) or _python_error(region) or _error_paragraph(region)
+    if not message:
+        # Nothing but echoes and rc lines: the first line is all there is.
         return lines[0].strip()
-    # Walk from bottom: skip rc lines, echoes, continuation fragments and
-    # structural boilerplate; take the first real sentence below them.
-    for ln in reversed(lines):
-        s = ln.strip()
-        if not s:
-            continue
-        if s.startswith("r(") and s.endswith(");"):
-            continue
-        if ln.startswith((". ", _CONTINUATION_PREFIX)):
-            continue
-        if _TRANSCRIPT_BOILERPLATE_RE.match(s):
-            continue
-        return s
-    return lines[0].strip()
+    message = " ".join(message.split())
+    if rc in (111, 303):
+        for pattern in _NOT_FOUND_TAIL_RES:
+            m = pattern.search(message)
+            if m:
+                message = m.group(0)
+                break
+    if len(message) > _ERROR_MESSAGE_MAX:
+        message = message[: _ERROR_MESSAGE_MAX - 1].rstrip() + "…"
+    return message
 
 
 # ─────────────────────────────────────────────────────────────────────────────
