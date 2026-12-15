@@ -6,6 +6,42 @@ to semver-major.minor for the result schema (see `SCHEMA.md` §6).
 
 ## [Unreleased]
 
+## 0.19.1 — 2026-12-15
+
+Two fixes found by reading back 2,866 tool calls made through the MCP server
+between 19 November and 15 December 2026 (the StatsPAI parity work and the
+友万学院 Stata courses). `schema_version` stays `"1.0"`.
+
+### Fixed
+
+- **`lint_do` reported `missing-end` for `capture program drop foo`.** The
+  check read the second word of the raw line, so with a prefix it saw
+  `program` instead of `drop` and opened a block that never closed. Every one
+  of the 30 findings on the 51 course do-files was this false positive or
+  followed from it: the phantom open `program` also made a later top-level
+  `input` look like `input-in-block`. Prefixes are now stripped before the
+  sub-command is read, and the abbreviations `capt` / `captu` / `captur` /
+  `quietl` / `noisil` are recognised as prefixes.
+- **`error.message` kept one line of a multi-line Stata error.** The message
+  is now the whole diagnosis between the failing command's echo and its
+  `r(NN);`:
+  - an error Stata wrapped over several lines is joined
+    (`ivregress` r(481) gave `the regression as there are instrumented
+    variables`; it now gives the full `equation not identified; must have at
+    least as many instruments not in the regression as …`), and so is a
+    two-line `di as err` (`hausman` r(498));
+  - a long path broken by Stata's `>` line wrap no longer reduces the message to
+    `file`, and `error.path` is now filled for it (it was `null`);
+  - a Mata failure reports the frame that raised it
+    (`minbw95(): subscript invalid`) instead of `<istmt>: - function returned
+    error` or a row of dashes;
+  - a failing `python:` block reports the Python exception
+    (`IndentationError: …`, with `(while loading _ddml_nnls.ado)` when an
+    ado-file's Python failed) instead of a row of dashes;
+  - for r(111) / r(303) raised in the middle of a `display`, the output the
+    `display` had already printed is dropped: `[1979.year] not found`, not
+    `both  .7556… cons+1979=[1979.year] not found`.
+
 ## 0.19.0 — 2026-11-25
 
 This release comes from reading back 284 real tool calls made through
