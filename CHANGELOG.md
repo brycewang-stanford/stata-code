@@ -14,6 +14,8 @@ to semver-major.minor for the result schema (see `SCHEMA.md` §6).
 - **`server.json`** for the official MCP Registry
   (`io.github.brycewang-stanford/stata-code`), with the `mcp-name` marker in
   both READMEs. `scripts/check_versions.py` checks its two version fields.
+- **`glama.json`** naming the maintainer, so the Glama MCP directory listing
+  can be claimed.
 
 ### Changed
 - README status paragraph brought up to v0.19 (it still described v0.12).
