@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/brycewang-stanford/stata-code",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "stata-code",
-      "version": "0.19.1",
+      "version": "0.19.2",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

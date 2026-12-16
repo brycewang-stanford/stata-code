@@ -6,6 +6,11 @@ to semver-major.minor for the result schema (see `SCHEMA.md` §6).
 
 ## [Unreleased]
 
+## 0.19.2 — 2026-12-17
+
+MCP directory listing. No change to tool behaviour; `schema_version` stays
+`"1.0"`.
+
 ### Added
 - **`stata-code mcp`** starts the MCP stdio server, the same server as
   `stata-code-mcp`. Registries that launch a PyPI package through its main
