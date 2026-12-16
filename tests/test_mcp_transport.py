@@ -17,7 +17,7 @@ from mcp.client.stdio import stdio_client  # noqa: E402
 _ROOT = Path(__file__).resolve().parents[1]
 
 
-async def _exercise_server() -> None:
+async def _exercise_server(args: list[str]) -> None:
     env = os.environ.copy()
     current_path = env.get("PYTHONPATH")
     env["PYTHONPATH"] = (
@@ -25,7 +25,7 @@ async def _exercise_server() -> None:
     )
     server = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "stata_code.mcp"],
+        args=args,
         cwd=_ROOT,
         env=env,
     )
@@ -47,5 +47,15 @@ async def _exercise_server() -> None:
             assert len(listed_again.tools) == len(listed.tools)
 
 
-def test_stdio_server_round_trip() -> None:
-    asyncio.run(_exercise_server())
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["-m", "stata_code.mcp"],
+        # `stata-code mcp`: the launch an MCP registry entry uses
+        # (`uvx --from "stata-code[mcp]" stata-code mcp`).
+        ["-c", "from stata_code.cli import main; raise SystemExit(main(['mcp']))"],
+    ],
+    ids=["module", "cli-subcommand"],
+)
+def test_stdio_server_round_trip(args: list[str]) -> None:
+    asyncio.run(_exercise_server(args))

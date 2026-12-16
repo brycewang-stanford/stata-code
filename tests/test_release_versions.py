@@ -107,3 +107,25 @@ def test_check_versions_rejects_plugin_manifest_drift(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["check_versions.py"])
 
     assert mod.main() == 1
+
+
+def test_check_versions_rejects_mcp_registry_manifest_drift(tmp_path, monkeypatch):
+    mod = _load_check_versions()
+    _write_minimal_project(tmp_path, "1.2.3")
+    (tmp_path / "server.json").write_text(
+        json.dumps({"version": "1.2.3", "packages": [{"version": "1.2.2"}]}),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["check_versions.py"])
+
+    assert mod.main() == 1
+
+
+def test_repository_server_json_matches_pypi_readme_marker():
+    # The MCP Registry accepts a PyPI package only when its README names
+    # the server; README.en.md is the PyPI long description.
+    server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
+    readme = (ROOT / "README.en.md").read_text(encoding="utf-8")
+    assert f"mcp-name: {server['name']}" in readme

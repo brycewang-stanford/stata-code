@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.brycewang-stanford/stata-code -->
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/logo/horizontal-on-dark@1024.png" />
@@ -84,7 +85,7 @@ claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-cod
 
 此外还有第四个前端——**终端命令行**（`stata-code run` / `lint` / `setup`），让任何能调用 shell 的 agent（或纯终端）拿到同一套带类型的 `RunResult`；core 支持两种后端：**pystata**（Stata 17+，内存会话）或 **console 后端**（Stata 13+ 批处理，无需 pystata），两者返回完全相同的 schema。
 
-**当前状态：v0.12（2026 年 7 月）** —— core、MCP server、Jupyter kernel、VS Code 扩展和命令行都已经在 Stata 18 MP 上端到端跑通；console 后端把覆盖范围扩展到无需 pystata 的 Stata 13+。v0.12 新增常驻会话 daemon，让连续多次 CLI 调用共享内存中的数据；在此之前 v0.11 是一个「agent 使用体验」版本：返回体可裁剪、长任务可后台执行、do 文件内报错可定位、失败运行的 log 句柄自动关闭、生成文件自动上报 —— 详见 [changelog](CHANGELOG.md)。测试套件覆盖 schema、runner、console 解析器、MCP、kernel、notebook、run-index、subprocess pool、命令安全、linter 和 VS Code 等模块；CI 也检查 lint、类型、schema 生成、包元数据和 VSIX 打包。许可证：**MIT**。快速上手见 [docs/quickstart.zh.md](docs/quickstart.zh.md)。
+**当前状态：v0.19（2026 年 12 月）。** core、MCP server、Jupyter kernel、VS Code 扩展和命令行都已在 Stata 18 MP 上端到端跑通；console 后端覆盖无需 pystata 的 Stata 13+。v0.12 加入常驻会话 daemon 之后，v0.13 到 v0.17 在 VS Code 里加了不需要 Stata 的 `.dta` 数据查看器（筛选、排序、编辑标签），v0.18 加了 `expect`，用来声明一次运行应当产出什么，v0.18 到 v0.19 改进了长 do 文件和多层嵌套 do 文件的报错：失败命令留在 log 里，多层 `do` 也能给出 `error.line`，后台运行可以看进度，被中止的运行保留记录。详见 [changelog](CHANGELOG.md)。测试套件覆盖 schema、runner、console 解析器、MCP、kernel、notebook、run-index、subprocess pool、命令安全、linter 和 VS Code 等模块；CI 也检查 lint、类型、schema 生成、包元数据和 VSIX 打包。许可证：**MIT**。快速上手见 [docs/quickstart.zh.md](docs/quickstart.zh.md)。
 
 当前代码树明确支持的三类用户 / agent 工作流：
 

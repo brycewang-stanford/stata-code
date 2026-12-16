@@ -6,6 +6,18 @@ to semver-major.minor for the result schema (see `SCHEMA.md` §6).
 
 ## [Unreleased]
 
+### Added
+- **`stata-code mcp`** starts the MCP stdio server, the same server as
+  `stata-code-mcp`. Registries that launch a PyPI package through its main
+  script can now reach the server:
+  `uvx --with "mcp>=1.27,<2" stata-code mcp`.
+- **`server.json`** for the official MCP Registry
+  (`io.github.brycewang-stanford/stata-code`), with the `mcp-name` marker in
+  both READMEs. `scripts/check_versions.py` checks its two version fields.
+
+### Changed
+- README status paragraph brought up to v0.19 (it still described v0.12).
+
 ## 0.19.1 — 2026-12-15
 
 Two fixes found by reading back 2,866 tool calls made through the MCP server

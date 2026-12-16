@@ -41,6 +41,13 @@ def main(argv: list[str] | None = None) -> int:
     _add_setup_parser(subparsers)
     _add_lint_parser(subparsers)
     _add_daemon_parser(subparsers)
+    subparsers.add_parser(
+        "mcp",
+        help=(
+            "Start the MCP stdio server (same as `stata-code-mcp`; needs the "
+            "[mcp] extra)."
+        ),
+    )
 
     args = parser.parse_args(argv)
     if args.version:
@@ -58,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
         return _lint_command(args)
     if args.command == "daemon":
         return _daemon_command(args, parser)
+    if args.command == "mcp":
+        return _mcp_command()
 
     parser.print_help()
     return 0
@@ -65,6 +74,18 @@ def main(argv: list[str] | None = None) -> int:
 
 def run_main() -> None:
     raise SystemExit(main())
+
+
+def _mcp_command() -> int:
+    """Serve MCP over stdio, so `uvx --from "stata-code[mcp]" stata-code mcp` works.
+
+    Registries that launch a PyPI package run its main script; this gives
+    that script the server the `stata-code-mcp` script already starts.
+    """
+    from stata_code.mcp import server
+
+    server.run_main()
+    return 0
 
 
 # ─────────────────────────────────────────────────────────────────────────────

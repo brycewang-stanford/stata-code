@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.brycewang-stanford/stata-code -->
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/logo/horizontal-on-dark@1024.png" />
@@ -45,7 +46,7 @@
   <img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/github-instructions.png" alt="stata-code: agent-native Stata bridge — one Python core, multiple frontends (Jupyter kernel, MCP server, VS Code extension)" width="720" />
 </p>
 
-> Agent-native Stata bridge — **one Python core, multiple frontends**.
+> Agent-native Stata bridge — **one Python core, multiple frontends**: an MIT-licensed MCP server for Stata, a Jupyter kernel, a VS Code extension and a terminal CLI.
 
 `stata-code` lets you drive Stata from modern environments: an LLM agent (Claude Code, Cursor, Claude Desktop), a Jupyter notebook, or a VS Code editor session. All frontends share one Python core and return a stable, structured, **agent-friendly** result schema.
 
@@ -84,7 +85,7 @@ Then just ask:
 
 A fourth frontend, a **plain-terminal CLI** (`stata-code run` / `lint` / `setup`), gives any agent that can shell out — or a bare terminal — the same typed `RunResult`. And the core runs two backends: **pystata** (Stata 17+, in-memory sessions) or a **console backend** (Stata 13+ in batch mode, no pystata) — both returning the identical schema.
 
-**Status: v0.12 (July 2026)** — the core, MCP server, Jupyter kernel, VS Code extension, and CLI work end-to-end against Stata 18 MP; the console backend broadens coverage to Stata 13+ without pystata. v0.12 adds a resident session daemon so consecutive CLI runs share data in memory, on top of v0.11's agent-ergonomics work: bounded result payloads, background execution for multi-minute jobs, error localization inside `do`-files, automatic log-handle cleanup, and generated-file reporting — see the [changelog](CHANGELOG.md). The test suite covers schema, runner, console parser, MCP, kernel, notebook, run-index, subprocess-pool, command policy, linter, and VS Code modules; CI also checks linting, type safety, schema generation, package metadata, and VSIX packaging. License: **MIT**.
+**Status: v0.19 (December 2026).** The core, MCP server, Jupyter kernel, VS Code extension and CLI work end-to-end against Stata 18 MP; the console backend covers Stata 13+ without pystata. Since v0.12 (resident session daemon) the releases added a Stata-free `.dta` data viewer with filtering, sorting and label editing in VS Code (v0.13–v0.17), `expect` checks that a run produced what it should (v0.18), and better error reporting for long and nested do-files: the failing command stays in the log, `error.line` is set several `do` files deep, background runs show progress, and a killed run keeps its transcript (v0.18–v0.19). See the [changelog](CHANGELOG.md). The test suite covers schema, runner, console parser, MCP, kernel, notebook, run-index, subprocess-pool, command policy, linter, and VS Code modules; CI also checks linting, type safety, schema generation, package metadata, and VSIX packaging. License: **MIT**.
 
 Four workflows the current tree explicitly supports for end users and agents:
 

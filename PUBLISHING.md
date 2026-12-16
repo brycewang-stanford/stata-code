@@ -152,3 +152,23 @@ python -m twine upload dist/*
 ```
 
 Revoke the token immediately afterwards.
+
+## Official MCP Registry
+
+`server.json` describes the server for the [official MCP Registry](https://registry.modelcontextprotocol.io)
+as `io.github.brycewang-stanford/stata-code`. Clients that install from the
+registry run `uvx --with "mcp>=1.27,<2" stata-code==X.Y.Z mcp`.
+
+The registry checks that the PyPI long description (`README.en.md`) contains
+`mcp-name: io.github.brycewang-stanford/stata-code`, so publish only a version
+whose PyPI README carries that line (0.19.2 and later). After the PyPI
+release is live:
+
+```bash
+mcp-publisher login github      # device code; `gh auth token` (gho_) is refused
+mcp-publisher publish           # from the repo root, reads server.json
+curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=stata-code"
+```
+
+`scripts/check_versions.py` keeps `server.json` in step with the other
+release literals.

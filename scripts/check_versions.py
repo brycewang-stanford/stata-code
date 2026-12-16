@@ -62,6 +62,12 @@ def main() -> int:
             "version"
         ],
     }
+    # MCP Registry manifest (published with `mcp-publisher publish`).
+    if ROOT.joinpath("server.json").exists():
+        server_manifest = json.loads(_read("server.json"))
+        versions["server.json"] = server_manifest["version"]
+        for idx, package in enumerate(server_manifest.get("packages", [])):
+            versions[f"server.json packages[{idx}]"] = package["version"]
     for idx, plugin in enumerate(marketplace_manifest.get("plugins", [])):
         if isinstance(plugin, dict) and "version" in plugin:
             versions[f".claude-plugin/marketplace.json plugins[{idx}]"] = plugin[
