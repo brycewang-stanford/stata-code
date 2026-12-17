@@ -581,9 +581,9 @@ stata_code/
 | 默认节省 token | ✓ (log refs, graph refs) | — | — | — |
 | 结构化错误和建议 | ✓ (35 kinds) | — | — | — |
 | 多 session | ✓ (Stata frames) | partial | — | — |
-| 生态成熟度 | early | ✓ (statamcp.com, cookbook) | ✓ (11k installs) | ✓ |
+| 分发渠道 | PyPI、VS Code Marketplace、官方 MCP Registry、独立二进制 | PyPI、文档站 | VS Code Marketplace（11k installs） | PyPI |
 
-`stata-code` 是这个问题空间里更年轻的、MIT 许可证的、agent-native 的替代方案。AGPL 方案里，SepineTam 的 `stata-mcp` 目前更成熟；`stata-code` 的目标是服务那些不能接受 copyleft 传染、又需要结构化智能体接口的场景。
+`stata-code` 是这个问题空间里 MIT 许可证、面向智能体的方案。和上表其他工具的区别在三处：MIT 许可证，MCP、Jupyter、VS Code 和命令行返回同一种结构化结果（含 35 类错误），以及不依赖 pystata、支持 Stata 13+ 的 console 后端。它适合不能接受 copyleft 传染、又需要结构化智能体接口的场景。
 
 ### 和直接调用 Stata 命令行比
 

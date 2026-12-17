@@ -624,7 +624,7 @@ stata_code/
 | Zero-Python install | ✓ (standalone binary) | — | — | ✓ (VS Code-native) | — |
 | Human IDE polish (data viewer, inline graphs) | data viewer ✓; graphs growing | — | ✓ | ✓ (strongest) | ✓ |
 | Multi-session | ✓ (Stata frames) | partial | — | — | — |
-| Mature ecosystem | early | ✓ (statamcp.com) | ✓ (11k installs) | ✓ (distributor-backed) | ✓ |
+| Distribution | PyPI, VS Code Marketplace, official MCP Registry, standalone binary | PyPI, docs site | VS Code Marketplace (11k installs) | VS Code Marketplace (distributor-backed) | PyPI |
 
 `stata-code` owns the **agent-native, typed-contract** lane: one structured
 `RunResult` schema across MCP, Jupyter, VS Code, and a plain-terminal CLI; a
