@@ -125,7 +125,7 @@ def test_check_versions_rejects_mcp_registry_manifest_drift(tmp_path, monkeypatc
 
 def test_repository_server_json_matches_pypi_readme_marker():
     # The MCP Registry accepts a PyPI package only when its README names
-    # the server; README.en.md is the PyPI long description.
+    # the server; README.md is the PyPI long description.
     server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
-    readme = (ROOT / "README.en.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"mcp-name: {server['name']}" in readme

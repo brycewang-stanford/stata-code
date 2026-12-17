@@ -6,6 +6,12 @@ to semver-major.minor for the result schema (see `SCHEMA.md` §6).
 
 ## [Unreleased]
 
+### Changed
+- **README.md is now English; the Chinese README moved to `README.zh-CN.md`.**
+  GitHub, PyPI and MCP directories such as Glama read `README.md`, so the
+  English text is what they show. The language links at the top of both
+  files, `pyproject.toml` and the tests follow the new names.
+
 ## 0.19.2 — 2026-12-17
 
 MCP directory listing. No change to tool behaviour; `schema_version` stays

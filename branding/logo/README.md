@@ -50,7 +50,7 @@ PNG renders at @512 / @1024 / @1280 sit alongside each SVG.
 
 | Surface | Asset |
 | --- | --- |
-| GitHub README / PyPI description (`README.md`, `README.en.md`) | `horizontal@1024.png`, `horizontal-on-dark@1024.png` under `prefers-color-scheme: dark` |
+| GitHub README / PyPI description (`README.md`, `README.zh-CN.md`) | `horizontal@1024.png`, `horizontal-on-dark@1024.png` under `prefers-color-scheme: dark` |
 | GitHub social preview (repo Settings → Social preview; no API, re-upload by hand) | `social-card@1200.png` |
 | VS Code Marketplace icon (`vscode/icon.png`) | `mark` rendered at 256 px |
 | Jupyter kernel logos (`stata_code/kernel/assets/`) | rendered from `mark-on-cream.svg` |

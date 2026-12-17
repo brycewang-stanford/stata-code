@@ -159,7 +159,7 @@ Revoke the token immediately afterwards.
 as `io.github.brycewang-stanford/stata-code`. Clients that install from the
 registry run `uvx --with "mcp>=1.27,<2" stata-code==X.Y.Z mcp`.
 
-The registry checks that the PyPI long description (`README.en.md`) contains
+The registry checks that the PyPI long description (`README.md`) contains
 `mcp-name: io.github.brycewang-stanford/stata-code`, so publish only a version
 whose PyPI README carries that line (0.19.2 and later). After the PyPI
 release is live:

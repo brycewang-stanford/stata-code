@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> | <a href="README.md"><strong>中文</strong></a>
+  <a href="README.md"><strong>English</strong></a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
 # stata-code
@@ -33,48 +33,48 @@
     </td>
     <td width="48"></td>
     <td align="center">
-      <a href="https://sccei.fsi.stanford.edu/reap"><img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/partners/stanford-reap-logo.png" alt="Stanford REAP — 斯坦福中国经济与制度研究中心" width="280" /></a>
+      <a href="https://sccei.fsi.stanford.edu/reap"><img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/partners/stanford-reap-logo.png" alt="Stanford REAP — Center on China's Economy & Institutions" width="280" /></a>
     </td>
   </tr>
 </table>
 
-<sub><strong>Stanford REAP × CoPaper.AI</strong> · 面向实证研究的产学研 AI 工具箱</sub>
+<sub><strong>Stanford REAP × CoPaper.AI</strong> · an academic–industrial AI toolkit for empirical research</sub>
 
 </div>
 
 <p align="center">
-  <img src="branding/github-instructions.png" alt="stata-code: agent-native Stata bridge — one Python core, multiple frontends (Jupyter kernel, MCP server, VS Code extension)" width="720" />
+  <img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/github-instructions.png" alt="stata-code: agent-native Stata bridge — one Python core, multiple frontends (Jupyter kernel, MCP server, VS Code extension)" width="720" />
 </p>
 
-> 面向 LLM 智能体的 Stata 桥接工具 —— **一个 Python 核心，多种前端入口**。
+> Agent-native Stata bridge — **one Python core, multiple frontends**: an MIT-licensed MCP server for Stata, a Jupyter kernel, a VS Code extension and a terminal CLI.
 
-`stata-code` 让你可以从现代开发环境中驱动 Stata：LLM 智能体（Claude Code、Cursor、Claude Desktop）、Jupyter notebook，或 VS Code 编辑器。它们共享同一个 Python 核心，并返回稳定、结构化、**适合智能体读取**的结果格式。
+`stata-code` lets you drive Stata from modern environments: an LLM agent (Claude Code, Cursor, Claude Desktop), a Jupyter notebook, or a VS Code editor session. All frontends share one Python core and return a stable, structured, **agent-friendly** result schema.
 
-**面向实证经济学家。** 用自然语言驱动 Stata：**一次对话里跑完 DiD、IV、RDD 和出版级 `esttab` 表**——再把每个估计在 Stata 与 Python 两套实现上交叉核对，只采信结果一致的那一个（Cunningham 跨包稳健性检验）。
+**For empirical economists.** Drive Stata in plain language: run **DiD, IV, RDD, and publication-ready `esttab` tables in one conversation** — then cross-check each estimate across Stata and Python so you only trust results that *agree* (the Cunningham cross-package robustness check).
 
-**60 秒上手**（配合 [Claude Code](https://github.com/anthropics/claude-code)，无需全局安装）：
+**Try it in 60 seconds** with [Claude Code](https://github.com/anthropics/claude-code) — no global install needed:
 
 ```bash
 claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-code-mcp
 ```
 
-然后直接问：
+Then just ask:
 
-> *“用 `data/cfps_panel.dta` 跑一个工人月工资对处理变量的双向固定效应回归（控制变量 `age age2 edu industry`），再用 Callaway-Sant'Anna 检验异质处理效应，最后输出 `esttab` 表。”*
+> *"Using `data/cfps_panel.dta`, run a two-way fixed-effects regression of monthly wage on the treatment (controls: `age age2 edu industry`), then test heterogeneous effects with Callaway-Sant'Anna, and export an `esttab` table."*
 
-`stata-code` 会自动写 do 文件、运行、把表格回传并解读结果——还能用 [StatsPAI](https://github.com/brycewang-stanford/StatsPAI) 把同一个 ATT 再估一遍，确认两套结果一致。这些工作流以一键 MCP prompts（`did_event_study`、`iv_2sls`、`rdd`、`publication_table`、`cross_validate_did`）的形式提供，背后是一个按需调用的 [recipe 库](skills/stata-code/references/recipes/)。
+`stata-code` writes the do-file, runs it, returns the table, and interprets the result — and can re-estimate the same ATT with [StatsPAI](https://github.com/brycewang-stanford/StatsPAI) to confirm the two stacks agree. These workflows ship as one-call MCP prompts (`did_event_study`, `iv_2sls`, `rdd`, `publication_table`, `cross_validate_did`) backed by an on-demand [recipe library](skills/stata-code/references/recipes/).
 
-**为什么选 `stata-code`：** MIT 许可证 · 同时提供 MCP server、内置 agent skill、Jupyter kernel、VS Code 扩展 **和** 终端命令行（`stata-code run`）· 统一的结构化、省 token 的结果格式（typed errors、原生 `r()` / `e()`）· **支持 Stata 17+（pystata）或 Stata 13+（无需 pystata 的 console 后端）** · 零 Python 独立二进制 · 面向无人值守 agent 的默认命令安全护栏 · 配合 StatsPAI 做跨栈交叉验证（Cunningham 检验）。
+**Why `stata-code`:** MIT-licensed · ships as an MCP server, a bundled agent skill, a Jupyter kernel, a VS Code extension, **and** a plain-terminal CLI (`stata-code run`) · one structured, token-economy result schema (typed errors, native `r()` / `e()`) · runs on **Stata 17+ via pystata *or* Stata 13+ via a console backend that needs no pystata** · a zero-Python standalone binary · a default command-safety guard for unattended agents · cross-stack validation with StatsPAI for the Cunningham check.
 
 ```text
                     ┌────────────────────────────────────────┐
                     │     stata-code core (Python)           │
                     │                                        │
                     │   • pystata 17+ / console 13+ backends │
-                    │   • v1.0 统一结果 schema               │
-                    │   • 默认节省 token                     │
-                    │   • 通过 Stata frames 支持多 session   │
-                    │   • 结构化 typed errors + 建议         │
+                    │   • v1.0 unified result schema         │
+                    │   • token-economy defaults             │
+                    │   • multi-session via Stata frames     │
+                    │   • typed errors + suggestions         │
                     └────────────────────────────────────────┘
                        ↑              ↑              ↑
               ┌────────┴────┐  ┌──────┴─────┐  ┌────┴────────────┐
@@ -83,87 +83,97 @@ claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-cod
               └─────────────┘  └────────────┘  └─────────────────┘
 ```
 
-此外还有第四个前端——**终端命令行**（`stata-code run` / `lint` / `setup`），让任何能调用 shell 的 agent（或纯终端）拿到同一套带类型的 `RunResult`；core 支持两种后端：**pystata**（Stata 17+，内存会话）或 **console 后端**（Stata 13+ 批处理，无需 pystata），两者返回完全相同的 schema。
+A fourth frontend, a **plain-terminal CLI** (`stata-code run` / `lint` / `setup`), gives any agent that can shell out — or a bare terminal — the same typed `RunResult`. And the core runs two backends: **pystata** (Stata 17+, in-memory sessions) or a **console backend** (Stata 13+ in batch mode, no pystata) — both returning the identical schema.
 
-**当前状态：v0.19（2026 年 12 月）。** core、MCP server、Jupyter kernel、VS Code 扩展和命令行都已在 Stata 18 MP 上端到端跑通；console 后端覆盖无需 pystata 的 Stata 13+。v0.12 加入常驻会话 daemon 之后，v0.13 到 v0.17 在 VS Code 里加了不需要 Stata 的 `.dta` 数据查看器（筛选、排序、编辑标签），v0.18 加了 `expect`，用来声明一次运行应当产出什么，v0.18 到 v0.19 改进了长 do 文件和多层嵌套 do 文件的报错：失败命令留在 log 里，多层 `do` 也能给出 `error.line`，后台运行可以看进度，被中止的运行保留记录。详见 [changelog](CHANGELOG.md)。测试套件覆盖 schema、runner、console 解析器、MCP、kernel、notebook、run-index、subprocess pool、命令安全、linter 和 VS Code 等模块；CI 也检查 lint、类型、schema 生成、包元数据和 VSIX 打包。许可证：**MIT**。快速上手见 [docs/quickstart.zh.md](docs/quickstart.zh.md)。
+**Status: v0.19 (December 2026).** The core, MCP server, Jupyter kernel, VS Code extension and CLI work end-to-end against Stata 18 MP; the console backend covers Stata 13+ without pystata. Since v0.12 (resident session daemon) the releases added a Stata-free `.dta` data viewer with filtering, sorting and label editing in VS Code (v0.13–v0.17), `expect` checks that a run produced what it should (v0.18), and better error reporting for long and nested do-files: the failing command stays in the log, `error.line` is set several `do` files deep, background runs show progress, and a killed run keeps its transcript (v0.18–v0.19). See the [changelog](CHANGELOG.md). The test suite covers schema, runner, console parser, MCP, kernel, notebook, run-index, subprocess-pool, command policy, linter, and VS Code modules; CI also checks linting, type safety, schema generation, package metadata, and VSIX packaging. License: **MIT**.
 
-当前代码树明确支持的三类用户 / agent 工作流：
+Four workflows the current tree explicitly supports for end users and agents:
 
-- **在 Jupyter notebook 里跑 Stata 代码。** `pip install "stata-code[kernel]"` + `stata-code-kernel install --user` 会注册一个名为 **Stata** 的 kernel，Jupyter Notebook、JupyterLab、以及 VS Code 的 Jupyter 扩展都能在 kernel 选择器里看到它。Cell 里直接写 Stata 命令，日志、图形和警告会内联渲染（自 v0.5 起 kernel logo 已一起打包进 PyPI wheel，VS Code 的 Jupyter kernel picker 也能正常显示）。详见下文 [作为 Jupyter kernel](#作为-jupyter-kernel)。
-- **可选的 agent「修复并重跑」循环。** `stata_run` 在每次失败时都会返回结构化的 `error.kind/line/context` 和 `suggestions`。默认情况下 Claude Code 只把它当作诊断信息上报；但如果你明确说「帮我修到跑通」「修复并反复运行直到成功」，agent 就会用同一组字段去改 `.do` 文件、再调 `stata_run`，直到代码通过。这个修复循环是 **opt-in** 的：默认失败 = 诊断，不是自动改写授权。详见下文 [Agent 工作流里的报错恢复](#agent-工作流里的报错恢复)。
-- **经济学实证工作流指南。** 随包 skill 和 cookbook 覆盖现代 DiD、IV/弱工具变量、RDD、表格导出、data-MCP 到 Stata 的交接、以及跨包/跨栈 parity audit。`stata-code` 负责运行和审计 Stata 这一侧；R、Python、官方数据 MCP 仍是独立工具，通过显式 handoff 文件和 source metadata 衔接。详见 [`skills/stata-code/references/`](skills/stata-code/references/) 和 [`examples/`](examples/)。
-
----
-
-## 为什么做这个项目
-
-Stata 的 AI / agent 工具生态现在比较分散，详见 [References-tools.md](References-tools.md)：
-
-- 现有 MCP server（[SepineTam/stata-mcp](https://github.com/sepinetam/stata-mcp)、[tmonk/mcp-stata](https://github.com/tmonk/mcp-stata)）使用 **AGPL-3.0**，不适合闭源或商业集成。
-- 常用的 VS Code AI 插件（[hanlulong/stata-mcp](https://github.com/hanlulong/stata-mcp)）是 MIT，但 MCP server 被打包在插件内部，不方便单独复用。
-- 每个工具都用自己的方式封装 `pystata`，返回结构不统一，智能体需要为不同工具写特殊处理。
-- 很多工具一开始是为人类交互设计的，再接到 MCP 上；它们经常把 200 行日志和 base64 图片直接塞进回复，默认就大量消耗 token。
-
-`stata-code` 要填补的就是这个空位：
-
-1. **MIT 许可证**，没有 copyleft 传染问题。
-2. 所有前端共享同一个结果格式：[SCHEMA.md](SCHEMA.md)。
-3. 默认面向智能体：typed errors、结构化 `r()` / `e()`、log refs、graph refs、suggestion seeds。
-4. 一个 core，多个入口：Jupyter kernel、MCP server、VS Code 扩展。
-
-如果你关心 AGPL/GPL Stata 项目的 clean-room 边界，请看 [LICENSE-POLICY.md](LICENSE-POLICY.md)。
+- **Run Stata from a plain terminal or a zero-Python binary.** `stata-code run analysis.do` (or `-e "code"`, or stdin) prints the same structured `RunResult` — text or `--json` — so any agent that can shell out gets the typed error loop without MCP. `--backend console` runs **Stata 13+ with no pystata**, and a standalone binary needs no Python install at all. See [From the Command Line](#from-the-command-line-bash).
+- **Run Stata code from a Jupyter notebook.** `pip install "stata-code[kernel]"` + `stata-code-kernel install --user` registers a **Stata** kernel that the Jupyter Notebook UI, JupyterLab, and the VS Code Jupyter extension all pick up by name. Cells render Stata logs, graphs, and warnings inline (the kernel logo bundled since v0.5 makes it appear in VS Code's kernel picker too). See [As a Jupyter Kernel](#as-a-jupyter-kernel).
+- **Optional agent "fix and rerun" loop.** `stata_run` returns typed `error.kind/line/context` plus `suggestions` on every failure. By default Claude Code only reports diagnostics — but if you explicitly say "fix this and rerun until it passes", the agent uses the same fields to edit your `.do` file and re-call `stata_run` until the run is green. The repair loop is **opt-in**: failed runs are diagnostics first, not automatic rewrite permission. See [Error Recovery in Agent Workflows](#error-recovery-in-agent-workflows).
+- **Economist workflow guides.** The bundled skill and cookbook now cover
+  modern DiD, IV/weak-IV, RDD, table export, data-MCP handoff, and
+  cross-stack parity audits. `stata-code` runs and audits the Stata leg; R,
+  Python, and official data MCPs remain separate tools with explicit handoff
+  files and source metadata. See [`skills/stata-code/references/`](skills/stata-code/references/)
+  and [`examples/`](examples/).
 
 ---
 
-## 安装
+## Why this exists
 
-要求：**Python 3.10+**，外加以下任一种 Stata —— **Stata 17+**（用其自带的 `pystata`，
-支持内存内会话），或 **Stata 13+**（走 console 后端，不需要 `pystata`，无状态）。
+The Stata AI / agent tooling landscape is fragmented; see [References-tools.md](References-tools.md):
+
+- Existing MCP servers ([SepineTam/stata-mcp](https://github.com/sepinetam/stata-mcp), [tmonk/mcp-stata](https://github.com/tmonk/mcp-stata)) are **AGPL-3.0**, which is not a fit for closed-source or commercial integration.
+- The popular VS Code AI extension ([hanlulong/stata-mcp](https://github.com/hanlulong/stata-mcp)) is MIT, but it bundles the MCP server inside the extension, making standalone reuse awkward.
+- Each tool wraps `pystata` with its own result shape, so agents have to special-case each integration.
+- Many existing tools were designed for humans first and then bolted onto MCP; they often dump long logs and base64 graph blobs into every reply, burning tokens by default.
+
+`stata-code` is designed to fill that gap:
+
+1. **MIT-licensed**, with no copyleft contagion.
+2. One shared result schema for every frontend: [SCHEMA.md](SCHEMA.md).
+3. Agent-native by default: typed errors, structured `r()` / `e()`, log refs, graph refs, and suggestion seeds.
+4. One core, multiple frontends: Jupyter kernel, MCP server, and VS Code extension.
+
+For the project's clean-room policy around AGPL/GPL Stata projects, see [LICENSE-POLICY.md](LICENSE-POLICY.md).
+
+---
+
+## Install
+
+Requirements: **Python 3.10+**, plus either **Stata 17+** (using the `pystata`
+shipped by Stata, for in-memory sessions) or **Stata 13+** (via the console
+backend, which needs no `pystata` and is stateless).
 
 ```bash
-# 从 PyPI 安装
+# from PyPI
 pip install stata-code
 
-# 同时安装 MCP server 和 Jupyter kernel 的额外依赖
+# with the MCP server and Jupyter kernel extras
 pip install "stata-code[mcp,kernel]"
 
-# 或者从源码安装（开发用 editable install）
+# or from source (editable install for development)
 git clone https://github.com/brycewang-stanford/stata-code.git
 cd stata-code
 pip install -e ".[mcp,kernel]"
 ```
 
-> **命名说明。** PyPI 上的发行包名是 `stata-code`（带连字符），
-> 但 Python 导入名是 `stata_code`（下划线 —— Python 标识符不能包含连字符）。
-> 和 `scikit-learn` → `import sklearn` 是同样的约定。
-> 所以：`pip install stata-code`，`from stata_code import run`。
+> **Naming note.** The PyPI distribution is `stata-code` (hyphen), but
+> the Python import is `stata_code` (underscore — Python identifiers
+> can't contain hyphens). Same convention as `scikit-learn` →
+> `import sklearn`. So: `pip install stata-code`,
+> `from stata_code import run`.
 
-注意：`pystata` **不在 PyPI 上**，它随 Stata 一起安装。`stata-code` 会自动在 macOS 的 `/Applications/Stata/utilities/pystata` 以及 Linux / Windows 的对应位置寻找它。如果你的 Stata 安装在其他位置，请在导入前把 `pystata` 加到 `PYTHONPATH`。
+Note: `pystata` is **not** on PyPI; it ships with Stata. `stata-code` auto-discovers it on macOS at `/Applications/Stata/utilities/pystata` and at equivalent Linux / Windows paths. If your install is elsewhere, add it to `PYTHONPATH` before importing.
 
-安装后可以用只读 doctor 检查本机环境：
+Verify the local setup with the read-only doctor:
 
 ```bash
 stata-code doctor
-stata-code doctor --json          # 机器可读输出
-stata-code doctor --no-stata-probe # 跳过实时 Stata 初始化
+stata-code doctor --json          # machine-readable output
+stata-code doctor --no-stata-probe # skip live Stata initialization
 stata-code doctor --workspace /path/to/project --no-user-config-scan
 ```
 
-doctor 会报告 package/Python 版本、MCP 和 Jupyter extras、`pystata` 发现结果、
-`PATH` 上的 console scripts、常见项目级/用户级 MCP client 配置文件、
-client/VS Code 配置提示，以及 best-effort 的 Stata 版本/edition 探测。它不会
-改 shell、Stata、Claude、Cursor 或 VS Code 配置。
+The doctor reports the package/Python version, MCP and Jupyter extras, `pystata`
+discovery, console scripts on `PATH`, common project/user MCP client config
+files, client/VS Code configuration hints, and a best-effort Stata
+version/edition probe. It never edits shell, Stata, Claude, Cursor, or VS Code
+config.
 
 ---
 
-## 快速开始
+## Quick Start
 
-完整 cookbook 在 [`examples/`](examples/)：基础回归、DiD、图形、多 session、大矩阵。
+See [`examples/`](examples/) for end-to-end cookbook entries: basic regression, DiD, graphs, multi-session, and large matrices.
 
-### 作为 Python library
+### As a Python Library
 
-包级 `run()` / `execute()` API 使用和 MCP server 相同的 subprocess-backed
-runner，因此长任务会遵守 `timeout_ms`，`pystata` 对 stdout 的重定向也会被隔离在 worker 进程中，不会污染调用方进程。
+The package-level `run()` / `execute()` API uses the same subprocess-backed
+runner as the MCP server, so long calls honor `timeout_ms` and `pystata`
+stdout redirection stays isolated from the caller process.
 
 ```python
 from stata_code import run
@@ -182,177 +192,185 @@ else:
         print("hint:", s.action)               # "Did you mean `mpg`?"
 ```
 
-### 从命令行使用（Bash）
+### From the Command Line (Bash)
 
-任何能 shell out 的 agent 或脚本都能用上同一套结构化引擎 —— **不需要 MCP**。
-`stata-code run` 可以执行 `.do` 文件、一个或多个 `-e` 片段，或从 stdin 读入的代码，
-并打印 `RunResult`：
+Any agent or script that can shell out gets the same structured engine — no MCP
+required. `stata-code run` executes a `.do` file, one or more `-e` snippets, or
+code piped on stdin, and prints the `RunResult`:
 
 ```bash
-stata-code run analysis.do                  # 跑 do 文件，输出文本摘要
+stata-code run analysis.do                 # run a do-file, text summary
 stata-code run -e "sysuse auto" -e "regress mpg weight"
-stata-code run analysis.do --json           # 完整 RunResult JSON（给 agent 用）
-echo "summarize price" | stata-code run -    # 从 stdin 读代码
-stata-code run model.do --graphs out/        # 同时把图形导出到 out/
+stata-code run analysis.do --json          # full RunResult JSON (for agents)
+echo "summarize price" | stata-code run -   # read code from stdin
+stata-code run model.do --graphs out/       # also export graphs to out/
 stata-code run job.do --session modelA --timeout-ms 120000
 ```
 
-成功退出码是 `0`，Stata / adapter 出错时是 `1`，因此可以直接接进 CI 和"改了再跑"的
-脚本循环。`stata-code lint analysis.do` 则在完全不启动 Stata 的前提下做静态检查
-（大括号不配对、缺 `end`、悬空的 `///`）。
+Exit code is `0` on success and `1` on a Stata / adapter error, so it drops into
+CI and scripted fix-and-rerun loops. `stata-code lint analysis.do` runs the
+static checker (unbalanced braces, missing `end`, dangling `///`) without
+touching Stata.
 
-**后端 —— Stata 13+ 且没有 pystata。** `--backend` 决定代码怎么跑：`pystata`
-（Stata 17+，内存内会话）、`console`（Stata 13+ 批处理，不需要 pystata，无状态），
-或 `auto`（默认：有 pystata 就用，否则退到 console）。console 后端驱动 Stata 的命令行
-可执行文件，并把日志解析成同样的带类型 `RunResult` —— 带类型的 `r()`/`e()`、估计表、
-以及错误分类 —— 所以老版本 Stata 和无 pystata 的环境同样是一等公民：
+**Backends — Stata 13+ without pystata.** `--backend` selects how code runs:
+`pystata` (Stata 17+, in-memory sessions), `console` (Stata 13+ batch, no pystata,
+stateless), or `auto` (default: pystata when available, else console). The console
+backend drives the Stata command-line executable and parses the log into the same
+typed `RunResult` — typed `r()`/`e()`, the estimation table, and the error
+taxonomy — so older Stata and pystata-free environments are first-class:
 
 ```bash
 stata-code run analysis.do --backend console
-export STATA_CODE_STATA_CLI=/usr/local/stata18/stata-mp   # 自动找不到时手动指定
+export STATA_CODE_STATA_CLI=/usr/local/stata18/stata-mp   # if not auto-found
 ```
 
-**零 Python 二进制。** 独立的 `stata-code` 可执行文件（由
-[`scripts/build_standalone.py`](scripts/build_standalone.py) 构建，现成的 CI workflow
-模板见 [`packaging/standalone.github-workflow.yml`](packaging/standalone.github-workflow.yml)）
-把运行时一起打包，不需要安装 Python。配合 `--backend console`，这就是一条完全不依赖
-Python、又能拿到带类型 Stata 结果的路径。
+**Zero-Python binary.** A standalone `stata-code` executable (built by
+[`scripts/build_standalone.py`](scripts/build_standalone.py), with a ready-to-use
+CI workflow template at
+[`packaging/standalone.github-workflow.yml`](packaging/standalone.github-workflow.yml))
+bundles the runtime and needs no Python install. Paired with `--backend console`,
+it is a fully Python-free path to typed Stata results.
 
-### 会话 daemon（跨调用保持数据）
+### The Session Daemon (State Across Invocations)
 
-`stata-code run` 默认每次调用都起一个新进程，进程一退，内存里的数据就没了。
-`daemon` 子命令把 subprocess pool 挪进一个常驻进程，通过 Unix socket 对外服务，
-于是连续两次 `run --daemon` 会落在**同一个 Stata 会话**上：
+By default every `stata-code run` starts a fresh process, so in-memory data dies
+with it. The `daemon` subcommand moves the subprocess pool into a resident
+process behind a Unix socket, and consecutive `run --daemon` calls then land in
+the **same Stata session**:
 
 ```bash
 stata-code run --daemon -e 'sysuse auto, clear' -e 'gen z = price/1000'
-stata-code run --daemon -e 'summarize z'      # 新进程，但 z 还在
+stata-code run --daemon -e 'summarize z'       # new process, z is still there
 stata-code run --daemon -e 'regress price mpg'
-stata-code run --daemon -e 'display e(r2)'    # 上一个进程留下的 e() 也还在
+stata-code run --daemon -e 'display e(r2)'     # e() from the previous process too
 ```
 
-第一次 `run --daemon` 会自动把 daemon 拉起来，不需要手动 start。也可以显式管理：
+The first `run --daemon` starts the daemon on demand — no manual step needed. You
+can also drive it explicitly:
 
 ```bash
-stata-code daemon start                    # 后台启动（--foreground 留在当前终端）
-stata-code daemon status                   # pid、uptime、活跃 session 列表
+stata-code daemon start                    # detached (--foreground to stay attached)
+stata-code daemon status                   # pid, uptime, live sessions
 stata-code daemon status --json
 stata-code daemon stop
 stata-code daemon restart
-stata-code daemon start --idle-timeout 0   # 0 = 永不因空闲退出
+stata-code daemon start --idle-timeout 0   # 0 disables idle retirement
 ```
 
-几个要点：
+Worth knowing:
 
-- **会话隔离照旧。** `--session other` 在 daemon 里仍然是独立的 Stata frame / worker，
-  彼此看不到对方的数据。
-- **默认空闲 30 分钟自动退出**，免得忘了关的 daemon 一直占着 Stata license。
-  用 `--idle-timeout` 调整，`0` 表示禁用。
-- **只监听 Unix socket，不开 TCP。** daemon 会执行任意 Stata 代码，所以刻意只暴露在
-  mode-0700 目录下的 mode-0600 socket 上。[命令安全](#命令安全)护栏依然生效。
-- **需要 pystata 后端。** `--backend console` 本身就是无状态批处理，套 daemon 没有意义，
-  因此会直接报错而不是静默失效。
-- **socket 路径过长时自动降级。** `sun_path` 上限约 104 字节；home 目录很深或
-  `XDG_RUNTIME_DIR` 很长时，会自动改用 `/tmp` 下一个由原路径哈希得出的短路径。
-  所有入口都用同一套推导，因此仍能找到同一个 daemon。
+- **Session isolation is unchanged.** `--session other` is still a separate Stata
+  frame / worker inside the daemon; sessions cannot see each other's data.
+- **It retires itself after 30 idle minutes** so a forgotten daemon does not sit on
+  a Stata license slot. Tune with `--idle-timeout`; `0` disables it.
+- **Unix socket only, never TCP.** The daemon executes arbitrary Stata code, so it
+  is deliberately reachable only through a mode-0600 socket inside a mode-0700
+  directory. The [command-safety](#command-safety) guard still applies.
+- **Requires the pystata backend.** `--backend console` is stateless batch
+  execution by design, so pairing it with a daemon is an error rather than a
+  silent no-op.
+- **Long socket paths degrade gracefully.** `sun_path` caps out around 104 bytes;
+  when the natural location is longer (a deep home directory, a long
+  `XDG_RUNTIME_DIR`), the socket moves to a short `/tmp` path derived from a hash
+  of the intended one. Every entry point derives it the same way, so clients still
+  find the daemon.
 
-`stata-code run`（不加 `--daemon`）、`run --daemon` 和 MCP server 三条路走的是同一个
-引擎、返回同一份 `RunResult` schema，区别只在于 Stata 会话活多久。
+Plain `stata-code run`, `run --daemon`, and the MCP server all drive the same
+engine and return the same `RunResult` schema — they differ only in how long the
+Stata session lives.
 
-### 一条命令配置客户端
+### One-Command Client Setup
 
-`stata-code setup` 把 MCP server 条目写进客户端配置 —— 它是只读的 `doctor` 那个
-「会改文件」的对应物。它会保留配置里其他的 server，并在覆盖任何文件之前先做备份：
+`stata-code setup` writes the MCP server entry into a client's config — the
+opt-in, mutating counterpart to the read-only `doctor`. It preserves other
+servers and backs up any file it overwrites:
 
 ```bash
-stata-code setup --all                 # Claude Code、Cursor、VS Code（project scope）
-stata-code setup --claude --dry-run    # 只预览，不写入
-stata-code setup --vscode --python .venv/bin/python   # 指定解释器
-stata-code setup --codex               # 打印可复制粘贴的 TOML 片段
+stata-code setup --all                 # Claude Code, Cursor, VS Code (project)
+stata-code setup --claude --dry-run    # preview without writing
+stata-code setup --vscode --python .venv/bin/python   # pin an interpreter
+stata-code setup --codex               # print a copy-paste TOML snippet
 ```
 
-### 命令安全
+### Command Safety
 
-默认情况下，runner 会在命令抵达 Stata **之前**拦截 OS 逃逸和文件删除类命令
-（`shell`、`winexec`、`erase`、`rm`、`rmdir`，以及 `!` shell 转义），因此一个自主运行的
-agent 循环没办法删文件或执行任意 shell 命令。被拦截时返回 `policy_blocked` 结果
-（`rc=-4`），而不是真的去执行。这是护栏，不是沙箱；可以用环境变量调整：
+By default the runner blocks OS-escape and file-deletion commands (`shell`,
+`winexec`, `erase`, `rm`, `rmdir`, and the `!` shell escape) *before* they reach
+Stata, so an autonomous agent loop can't delete files or run arbitrary shell
+commands. A block returns a `policy_blocked` result (`rc=-4`) rather than
+running. It is a guard rail, not a sandbox; tune it with environment variables:
 
 ```bash
-STATA_CODE_COMMAND_POLICY=off      # 完全关闭护栏
-STATA_CODE_POLICY_ALLOW=shell      # 放行特定命令（逗号分隔）
-STATA_CODE_POLICY_BLOCK=python     # 额外拦截某些命令
+STATA_CODE_COMMAND_POLICY=off      # disable the guard entirely
+STATA_CODE_POLICY_ALLOW=shell      # allow specific commands (comma-separated)
+STATA_CODE_POLICY_BLOCK=python     # block additional commands
 ```
 
-### 作为 MCP server
+### As an MCP Server
 
-`pip install "stata-code[mcp]"` 之后，`stata-code-mcp` 会出现在你的 `PATH` 中。可以接到 Claude Code、Cursor、Claude Desktop 等任何兼容 MCP 的客户端里。
+After `pip install "stata-code[mcp]"`, the `stata-code-mcp` binary is on your `PATH`. You can wire it into Claude Code, Cursor, Claude Desktop, or any other MCP-compatible client.
 
-#### 用 `claude mcp add` 接入 Claude Code（推荐）
+#### Claude Code via `claude mcp add` (recommended)
 
-如果你还没有安装 Claude Code，请先看 [anthropics/claude-code](https://github.com/anthropics/claude-code)。
+If you have not installed Claude Code yet, see [anthropics/claude-code](https://github.com/anthropics/claude-code).
 
-最快的方式是 `claude mcp add` 命令。根据想要的可见范围选 scope：
+The fastest way is the `claude mcp add` CLI. Pick a scope based on how widely you want `stata-code` available:
 
 ```bash
-# user scope —— 一次安装，本机所有 Claude Code workspace 全局可用
+# user scope — install once, available in every Claude Code workspace on this machine
 claude mcp add stata-code --scope user -- stata-code-mcp
 
-# local scope —— 仅当前 workspace（本地 Claude 配置，不会提交到仓库）
+# local scope — only for the current workspace (your local Claude config, not committed)
 claude mcp add stata-code --scope local -- stata-code-mcp
 
-# project scope —— 写入仓库内的 ./.mcp.json，和协作者共享
+# project scope — written into ./.mcp.json so collaborators on this repo share it
 claude mcp add stata-code --scope project -- stata-code-mcp
 ```
 
-接着运行 `claude`，输入 `/mcp` 确认 `stata-code` 出现并带有 23 个工具（`stata_run`, `stata_run_status`, `list_background_runs`, `stata_info`, `get_log`, `search_log`, `get_graph`, `get_matrix`, `inspect_data`, `lint_do`, `set_variable_labels`, `set_value_labels`, `install_package`, `list_sessions`, `cancel_session`, `reset_session`, `notebook_outline`, `notebook_get_cell`, `notebook_locate`, `notebook_edit_cell`, `notebook_insert_cell`, `notebook_delete_cell`, `list_runs`）。
+Then launch `claude` and type `/mcp` to confirm `stata-code` shows up with its 23 tools (`stata_run`, `stata_run_status`, `list_background_runs`, `stata_info`, `get_log`, `search_log`, `get_graph`, `get_matrix`, `inspect_data`, `lint_do`, `set_variable_labels`, `set_value_labels`, `install_package`, `list_sessions`, `cancel_session`, `reset_session`, `notebook_outline`, `notebook_get_cell`, `notebook_locate`, `notebook_edit_cell`, `notebook_insert_cell`, `notebook_delete_cell`, `list_runs`).
 
-#### Agent 工作流里的报错恢复
+#### Error Recovery in Agent Workflows
 
-`stata_run` 不会自行改写源 `.do` 文件或替你改代码。它执行提交的 Stata 代码，所以代码本身仍可能照常生成日志、图形、表格或其他输出。Stata 报错时，`stata_run` 返回结构化诊断（`error.kind`, `error.message`, `error.line`, `error.context`）和尽力生成的 `suggestions`。这支持两种不同的 Claude Code 工作流：
+`stata_run` does not rewrite the source `.do` file or change code on its own. It executes the submitted Stata code, so that code may still create logs, graphs, tables, or other outputs as usual. When Stata fails, `stata_run` returns typed diagnostics (`error.kind`, `error.message`, `error.line`, `error.context`) plus best-effort `suggestions`. That supports two distinct Claude Code workflows:
 
-- 如果你说的是「运行这个 do-file」或「验证这段代码」，Claude 可以只报告失败原因和建议的下一步，不修改源文件。
-- 如果你明确说「帮我修到跑通」或「修复并反复运行直到成功」，Claude 可以基于同一组结构化错误字段修改 `.do` 文件，再调用 `stata_run` 继续迭代。
+- For "run this do-file" or "verify this code", Claude can report the failure and suggested next steps without changing source files.
+- For "fix this and rerun until it passes", Claude can use the same structured error fields to edit the `.do` file, call `stata_run` again, and iterate.
 
-如果需要自动修复循环，请明确说出来。否则，失败的运行应先被视为诊断结果，而不是自动改写代码的授权。
+If you want the repair loop, say so explicitly. Otherwise, treat failed runs as diagnostics first, not as automatic permission to rewrite code.
 
-#### 用 `uvx`（不必全局 pip install）
+#### `uvx` (no global pip install)
 
-如果不想全局 `pip install stata-code`，可以用 [`uv`](https://github.com/astral-sh/uv) 临时运行：
+If you prefer not to `pip install stata-code` globally, run it ephemerally through [`uv`](https://github.com/astral-sh/uv):
 
 ```bash
 claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-code-mcp
 ```
 
-`uvx` 会在首次启动时下载并缓存 `stata-code`。注意：`pystata` **不在 PyPI 上**，仍需要在宿主机上能找到。runner 会自动把标准 Stata 安装路径（macOS 上的 `/Applications/Stata/utilities/pystata` 等）加到 `sys.path`；如果你的 Stata 在别处，请用 env 设置 `PYTHONPATH`。
+`uvx` will resolve and cache `stata-code` on first launch. Note: `pystata` is **not** on PyPI, so it still has to be locatable on the host. The runner adds the standard Stata install path (e.g. `/Applications/Stata/utilities/pystata` on macOS) to `sys.path` automatically; if your Stata lives elsewhere, set `PYTHONPATH` in the env block.
 
-#### 通过 plugin marketplace 接入 Claude Code
+#### Claude Code via plugin marketplace
 
-本仓库还带有 Claude Code 插件清单（`.claude-plugin/`）。把 marketplace 加入你的 Claude Code 配置后，两条命令即可同时接好 MCP server 和教会 Claude v1.0 结果 schema 的 agent skill：
+This repository also ships a Claude Code plugin manifest (`.claude-plugin/`). Once you've added the marketplace to your Claude Code config, two commands wire up both the MCP server and the agent skill that teaches Claude the v1.0 result schema:
 
 ```bash
 claude plugin marketplace add brycewang-stanford/stata-code
 claude plugin install stata-code
 ```
 
-插件会注册 `stata-code` MCP server，并安装 [`stata-code` skill](skills/stata-code/SKILL.md)，让 Claude 学会按 `error.kind` 分支、惰性调用 `get_log(ref)`、并直接使用 notebook 编辑工具，无需每个会话重新解释。
+The plugin registers the `stata-code` MCP server and installs the [`stata-code` skill](skills/stata-code/SKILL.md) so Claude branches on `error.kind`, calls `get_log(ref)` lazily, and uses the notebook-edit tools without you re-explaining them every session.
 
-#### 其它 MCP client（Cursor / Claude Desktop / Cline / Continue / Windsurf / Antigravity）
+#### Other MCP clients (Cursor / Claude Desktop / Cline / Continue / Windsurf / Antigravity)
 
-大多数非 Claude Code 的 MCP client 都接受同一段 JSON 配置。把它放进对应 client 的 MCP 配置文件即可：
+Most non-Claude-Code MCP clients accept the same JSON snippet. Drop it into the client's MCP config file:
 
-| Client | 配置文件 |
+| Client | Config file |
 | --- | --- |
-| Claude Desktop | macOS：`~/Library/Application Support/Claude/claude_desktop_config.json`；Windows：`%APPDATA%\Claude\claude_desktop_config.json` |
-| Cursor | `~/.cursor/mcp.json`（用户级）或 `<workspace>/.cursor/mcp.json`（项目级） |
+| Claude Desktop | macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows: `%APPDATA%\Claude\claude_desktop_config.json` |
+| Cursor | `~/.cursor/mcp.json` (user) or `<workspace>/.cursor/mcp.json` (project) |
 | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
-| Cline（VS Code） | settings 中的 `cline.mcpServers` |
-| Continue | `~/.continue/config.json` 的 `experimental.modelContextProtocolServers` |
-| Antigravity / 通用 | `~/.claude/mcp.json` 或该 client 文档指定的位置 |
-
-#### 手动 JSON 配置（Cursor / Claude Desktop / 兜底方案）
-
-对于没有 `mcp add` CLI 的客户端，直接编辑配置文件即可（`~/.claude/mcp.json`、Cursor settings、Claude Desktop 的 `claude_desktop_config.json` 等）：
+| Cline (VS Code) | settings: `cline.mcpServers` |
+| Continue | `~/.continue/config.json` under `experimental.modelContextProtocolServers` |
+| Antigravity / generic | `~/.claude/mcp.json` or whatever the client documents |
 
 ```json
 {
@@ -364,157 +382,173 @@ claude plugin install stata-code
 }
 ```
 
-如果 `stata-code-mcp` 不在 `PATH` 上，也可以以 module 方式运行：
+Or, when the binary is not on `PATH`, run it as a module:
 
 ```bash
 python -m stata_code.mcp
 ```
 
-如果 `stata-code-mcp` 安装在项目内 virtualenv（推荐用于可复现环境），建议在
-client 配置里写绝对路径，例如 `/abs/path/to/.venv/bin/stata-code-mcp`。
+When `stata-code-mcp` lives inside a project virtualenv (recommended for reproducibility), point the client at the absolute path:
 
-#### MCP 故障排查
+```json
+{
+  "mcpServers": {
+    "stata-code": {
+      "command": "/abs/path/to/.venv/bin/stata-code-mcp"
+    }
+  }
+}
+```
 
-如果 `stata_run` 返回 `adapter_crash`，并出现 `worker emitted non-JSON: '\n'`，
-请升级到 `stata-code>=0.6.4`，然后重启 MCP client，让它启动新的 server 进程。
-同时确认 client 解析到的是预期的 `stata-code-mcp`；项目内 virtualenv 安装
-应使用 `.venv/bin/stata-code-mcp` 的绝对路径，不要依赖全局 `PATH`。
+For `uvx`-only setups, set `"command": "uvx"` and `"args": ["--from", "stata-code", "stata-code-mcp"]`.
 
-如果 OpenAI 系客户端返回 `API Error: 400 Invalid schema for function
-'mcp__stata-code__notebook_insert_cell'`，并提到顶层 `oneOf`，请升级到
-`stata-code>=0.6.5`，然后重启 MCP client。旧 server 进程在重启前仍会继续
-暴露旧 schema。
+#### MCP troubleshooting
 
-MCP server 注册了 23 个工具：
+If `stata_run` reports `adapter_crash` with `worker emitted non-JSON: '\n'`,
+upgrade to `stata-code>=0.6.4`, then restart the MCP client so it launches a
+fresh server process. Also check that the client is resolving the expected
+`stata-code-mcp` binary; project virtualenv installs should use the absolute
+`.venv/bin/stata-code-mcp` path instead of relying on a global `PATH` entry.
 
-| 工具 | 用途 |
+If an OpenAI-backed client reports `API Error: 400 Invalid schema for function
+'mcp__stata-code__notebook_insert_cell'` and mentions a top-level `oneOf`,
+upgrade to `stata-code>=0.6.5`, then restart the MCP client. Older server
+processes keep advertising the stale schema until they are restarted.
+
+The MCP server registers 23 tools:
+
+| Tool | Purpose |
 | --- | --- |
-| `stata_run` | 执行 Stata code，返回 v1.0 RunResult JSON；支持 `include_results` / `include_estimation` 控制返回体大小，`timeout_ms` 硬超时，`run_in_background` 后台执行 |
-| `stata_run_status` | 轮询后台运行（`run_in_background=true`）的状态与结果，可用 `wait_ms` 阻塞等待；运行中会返回 `log_tail` 和 `current_command`，可以看到进度 |
-| `list_background_runs` | 列出本 server 追踪的后台运行 |
-| `stata_info` | 返回 Stata edition、version 和 capabilities |
-| `get_log` | 通过 `log://` ref 获取完整日志，或用 `start_line` / `max_lines` 只取其中一段 |
-| `search_log` | 在已存储的 `log://` payload 内搜索匹配行 |
-| `get_graph` | 通过 `graph://` ref 获取图形 bytes（`ImageContent`） |
-| `get_matrix` | 通过 `matrix://` ref 获取矩阵 `{rows, cols, values}` |
-| `inspect_data` | 运行 `describe` + `codebook`，返回紧凑的数据集元数据 |
-| `lint_do` | 在执行前静态检查 do 文件源代码（花括号不匹配、缺少 `end`、悬空 `///`） |
-| `set_variable_labels` | 不经过 Stata，直接改写 `.dta` 文件里的变量标签（原地覆写标签字段，数据、值标签、notes 逐字节不变）；不传 `labels` 时只读取现有标签 |
-| `set_value_labels` | 不经过 Stata，读取或修改 `.dta` 文件里的值标签、每个变量挂接的值标签和数据集标签（相当于在磁盘上做 `label define` / `label values` / `label drop` / `label data`）；只传 `path` 时返回每个变量的标签、值标签和 notes，以及全部值标签集和数据集标签 |
-| `install_package` | 安装 SSC 或显式 `net install` 包，并验证命令可解析 |
-| `list_sessions` | 列出 live sessions |
-| `cancel_session` | 取消某个 session；subprocess-backed 路径会终止运行中的 worker，也会短路尚未开始的运行 |
-| `reset_session` | 清空某个 session 的数据 |
-| `notebook_outline` | `.ipynb` 的 cell 索引（cell_id、类型、源代码预览） |
-| `notebook_get_cell` | 单个 cell 的完整源代码 + 节流版输出摘要 |
-| `notebook_locate` | 用 snippet / regex / 报错文本定位 cell |
-| `notebook_edit_cell` | 原子替换 cell 源代码（保留 id，清空 outputs） |
-| `notebook_insert_cell` | 插入新 cell，分配新的 nbformat 4.5+ UUID |
-| `notebook_delete_cell` | 按 id 删除 cell |
-| `list_runs` | 查询 run-bundle manifest（按 notebook / cell_id / session / since / ok 过滤，用 limit / offset 翻页） |
+| `stata_run` | Execute Stata code and return a v1.0 RunResult JSON; `include_results` / `include_estimation` bound the payload, `timeout_ms` enforces a hard deadline, `run_in_background` returns a job id |
+| `stata_run_status` | Poll a background run's status and result; `wait_ms` blocks up to a bounded time. A running job reports `log_tail` and `current_command`, so progress is visible |
+| `list_background_runs` | List background runs tracked by this server |
+| `stata_info` | Report Stata edition, version, and capabilities |
+| `get_log` | Fetch the log behind a `log://` ref, whole or by `start_line` / `max_lines` |
+| `search_log` | Search matching lines inside a stored `log://` payload |
+| `get_graph` | Fetch graph bytes behind a `graph://` ref (`ImageContent`) |
+| `get_matrix` | Fetch matrix payloads behind a `matrix://` ref |
+| `inspect_data` | Run `describe` + `codebook` and return compact dataset metadata |
+| `lint_do` | Statically check do-file source (unbalanced braces, missing `end`, dangling `///`) before spending a run |
+| `set_variable_labels` | Write variable labels straight into a `.dta` file without Stata (the label fields are overwritten in place; data, value labels and notes keep their bytes); omit `labels` to read the current ones |
+| `set_value_labels` | Read or edit a `.dta` file's value labels, the value label attached to each variable and the dataset label without Stata (`label define` / `label values` / `label drop` / `label data` on disk); with only `path` it returns every variable's label, value label and notes, every value-label set, and the dataset label |
+| `install_package` | Install an SSC or explicit `net install` package and verify it resolves |
+| `list_sessions` | Enumerate live sessions |
+| `cancel_session` | Cancel a session; the subprocess-backed path terminates in-flight runs and short-circuits pending ones |
+| `reset_session` | Drop a session's data |
+| `notebook_outline` | Compact per-cell index of a `.ipynb` (cell_id, type, preview) |
+| `notebook_get_cell` | One cell's full source plus a token-economic outputs summary |
+| `notebook_locate` | Find cells by snippet / regex / pasted error text |
+| `notebook_edit_cell` | Atomically replace one cell's source (preserves id, clears outputs) |
+| `notebook_insert_cell` | Insert a new cell with a fresh nbformat 4.5+ UUID |
+| `notebook_delete_cell` | Remove a cell by id |
+| `list_runs` | Query run-bundle manifests (filter by notebook / cell_id / session / since / ok, page with limit / offset) |
 
-对于新版 MCP 客户端，这些工具会返回 `structuredContent`，并在 tool
-metadata 里声明 `outputSchema`；同时仍保留序列化 JSON text block，兼容旧客户端。
-server 还暴露 MCP resources：
+For modern MCP clients, these tools now return structured results through
+`structuredContent` with `outputSchema` metadata, while still keeping the
+serialized JSON text block for older clients. The server also exposes MCP
+resources:
 
-| Resource | 用途 |
+| Resource | Purpose |
 | --- | --- |
-| `stata://schema/run-result` | `stata_run` 结构化输出的 JSON Schema |
-| `stata://server/capabilities` | server instructions、tools、resource templates |
-| `stata://sessions` | 当前 subprocess-backed Stata sessions |
-| `log://...` | 被截断运行结果背后的完整日志 |
-| `graph://...` | 捕获到的 graph image bytes |
-| `matrix://...` | 延迟获取的大矩阵 payload |
+| `stata://schema/run-result` | JSON Schema for `stata_run` structured output |
+| `stata://server/capabilities` | Server instructions, tools, and resource templates |
+| `stata://sessions` | Current subprocess-backed Stata sessions |
+| `log://...` | Full log text from a truncated `stata_run` result |
+| `graph://...` | Captured graph image bytes |
+| `matrix://...` | Deferred large matrix payloads |
 
-同时提供 MCP prompts：`run_do_file_and_report`、`debug_stata_error`、
-`fix_and_rerun_until_passes`、`replication_audit`、
-`plan_cross_stack_parity_audit`、`data_mcp_to_stata_handoff`、
-`summarize_estimation_results`、`run_notebook_cell_and_report`、
-`fix_and_rerun_notebook_cell`、`did_event_study`、`iv_2sls`、`rdd`、
-`publication_table` 和 `cross_validate_did`，用于常见 agent 工作流。
+MCP prompts are available for common agent workflows:
+`run_do_file_and_report`, `debug_stata_error`,
+`fix_and_rerun_until_passes`, `replication_audit`,
+`plan_cross_stack_parity_audit`, `data_mcp_to_stata_handoff`,
+`summarize_estimation_results`, `run_notebook_cell_and_report`,
+`fix_and_rerun_notebook_cell`, `did_event_study`, `iv_2sls`, `rdd`,
+`publication_table`, and `cross_validate_did`.
 
-### 作为 Jupyter kernel
+### As a Jupyter Kernel
 
-`stata-code` 的 Jupyter 支持是以 **kernel** 形式打包在 Python 包里的 —— JupyterLab 插件市场里**没有**独立的 "stata-code 插件"。安装分两步：先 `pip install` 安装带 `kernel` extra 的包，再把 kernelspec 注册到 Jupyter。
+`stata-code` ships a Jupyter kernel as part of the Python package — there is no separate "Jupyter plugin" in the JupyterLab extension marketplace. Installation is two steps: `pip install` the package with the `kernel` extra, then register the kernelspec with Jupyter.
 
-**前置条件**：本机已经安装 Stata 17+ 且持有合法许可证（kernel 通过 `pystata` 调用本地 Stata），同一个 Python 环境里已经装好 `jupyter`/`jupyterlab`，Python 版本 ≥ 3.10。
+**Prerequisites**: Stata 17+ installed locally with a valid license (the kernel calls Stata via `pystata`), and Python 3.10+ with `jupyter`/`jupyterlab` already on the same environment.
 
 ```bash
-# 1. 安装带 kernel extra 的 stata-code（会同时装上 ipykernel）
+# 1. Install stata-code with the kernel extra (pulls in ipykernel)
 pip install "stata-code[kernel]"
 
-# 2. 把 kernelspec 注册到当前用户的 Jupyter data dir
+# 2. Register the kernelspec into Jupyter's user data dir
 stata-code-kernel install --user
-# 等价命令：
+# Or, equivalently:
 # python -m stata_code.kernel install --user
 ```
 
-检查 kernel 是否注册成功：
+Verify the kernel is registered:
 
 ```bash
 jupyter kernelspec list
-# 输出里应该能看到名为 `stata` 的条目
+# should include an entry named `stata`
 ```
 
-然后打开 Jupyter Notebook / JupyterLab（或 VS Code 中的 `.ipynb`），在 kernel 选择器里挑 **Stata**，cell 里直接写 Stata 命令即可，日志、graphs 和 warnings 会以内联方式显示。
+Then open Jupyter Notebook / JupyterLab (or a `.ipynb` in VS Code), pick **Stata** in the kernel selector, and run Stata commands in cells. Logs, graphs, and warnings render inline.
 
-> JupyterLab 的 Extension Manager 只能安装前端 JS 扩展，**装不了 kernel**。所以上面的 `pip install` + `install --user` 是唯一支持的安装路径。
+> JupyterLab's Extension Manager only installs front-end JS extensions, so it cannot install a kernel — `pip install` plus the `install --user` step above is the only supported path.
 
-### 作为 VS Code 扩展
+### As a VS Code Extension
 
-配套扩展已发布到 Marketplace：[`brycewang-stanford.stata-code-vscode`](https://marketplace.visualstudio.com/items?itemName=brycewang-stanford.stata-code-vscode)。它会以子进程方式启动 `stata-code-mcp`，并提供语法高亮、`**#` section 和 `program define` 的 Outline、`.do` 文件的 code-lens "Run cell" / "Run section"、**七视图侧边栏**（sessions / last result / **data 变量浏览器** / run history / logs / graphs / **outputs**）——其中包含一个 agent-native 版的 Stata **变量窗口**，以及一个把每次运行写到磁盘的 `esttab` 表格和 `export` 文件呈现出来的 **Outputs** 面板——状态栏指示器、补全、帮助跳转、保守变量重命名，以及来自 v1.0 typed errors 的内联诊断。
+The companion extension is on the Marketplace as [`brycewang-stanford.stata-code-vscode`](https://marketplace.visualstudio.com/items?itemName=brycewang-stanford.stata-code-vscode). It spawns `stata-code-mcp` as a child process and adds syntax highlighting, an Outline view for `**#` sections and `program define` blocks, code-lens "Run cell" and "Run section" actions on `.do` files, a **seven-view sidebar** (sessions / last result / **data variables** / run history / logs / graphs / **outputs**) — including an agent-native equivalent of Stata's **Variables window** and an **Outputs** panel that surfaces the `esttab` tables and `export` files each run writes to disk — status-bar indicators, completions, help lookup, conservative variable rename, and inline diagnostics from the v1.0 typed errors.
 
-扩展还注册了一个**不依赖 Stata 的 `.dta` 数据浏览器**。双击任意 `.dta` 文件即可在表格中打开，变量标签、值标签、显示格式、notes 和缺失值代码全部保留；只读取屏幕上可见的行，几个 GB 的文件也能瞬间打开。它不需要 Stata、Python，也不需要 MCP server。在浏览器里可以：
+It also registers a **Stata-free `.dta` data viewer**. Double-click any `.dta` file to open it in a grid with its variable labels, value labels, display formats, notes and missing-value codes intact; only the rows on screen are read, so multi-gigabyte files open instantly. No Stata, Python or MCP server is needed for it. In the viewer you can:
 
-- **用 Stata 的 `if` 表达式筛选行**（如 `age > 60 & !missing(income)`），缺失值的处理遵循 Stata 的语义；
-- 按一列或多列**排序**，查看**单变量汇总**（`summarize, detail` 的统计量，外加出现最多的取值）；
-- **复制选区**到剪贴板，把当前视图**导出**为 CSV，或把 codebook（标签、格式、notes）单独导出；
-- **直接在文件里改标签**：变量标签、值标签（新建、修改、删除、挂接到变量）和数据集标签都直接写进 `.dta` 文件，每次修改都可以撤销，观测数据不会被重新编码。要一次改很多标签，可以先导出 codebook，在表格软件里编辑后再导入。
+- **filter rows with a Stata `if` expression** (`age > 60 & !missing(income)`), evaluated with Stata's semantics for missing values;
+- **sort** by one or several columns and get **per-variable summaries** (the statistics of `summarize, detail`, plus the most frequent values);
+- **copy a range** to the clipboard, and **export** the current view as CSV or the codebook (labels, formats, notes) as its own file;
+- **edit labels in the file**: variable labels, value labels (define, change, drop, attach to a variable) and the dataset label are written straight into the `.dta` file, each edit can be undone, and the observations are never re-encoded. For many labels at once, export the codebook, edit it in a spreadsheet and import it back.
 
-Agent 可以通过 MCP 工具 `set_variable_labels` 和 `set_value_labels` 批量做同样的事，例如看完数据后给一份没有标签的数据集补上标签。细节见 [vscode/README.md](vscode/README.md)。
+Agents get the same edits in bulk through the `set_variable_labels` and `set_value_labels` MCP tools, for example to label an unlabeled dataset after inspecting it. Details are in [vscode/README.md](vscode/README.md).
 
 ```bash
-# 从 VS Code 命令行
+# from the VS Code CLI
 code --install-extension brycewang-stanford.stata-code-vscode
 ```
 
-或者打开 VS Code 的 **Extensions** 侧栏，搜索 `stata-code`。扩展同时发布在 [Open VSX](https://open-vsx.org/)，因此 Cursor、Windsurf 等 VS Code 兼容编辑器不必经过微软 Marketplace 也能安装。
+Or open the **Extensions** sidebar in VS Code and search `stata-code`. The extension is also available from [Open VSX](https://open-vsx.org/) so Cursor, Windsurf, and other VS Code-compatible editors can install it without going through the Microsoft Marketplace.
 
-首次激活时，扩展会在 `PATH`（以及 workspace 下的 `.venv` / `venv`）里探测 `stata-code-mcp`。如果找不到，会弹出一次性的安装提示，附上准确的 `pip install "stata-code[mcp]"` 命令——选择 **Don't show again** 可对当前扩展版本永久静默。
+On first activation the extension probes for `stata-code-mcp` on `PATH` (and in any workspace `.venv` / `venv`). If nothing resolves, it shows a one-time install hint with the exact `pip install "stata-code[mcp]"` command — choose **Don't show again** to silence it for the installed extension version.
 
-扩展仍然依赖系统 Python 上安装了 MCP extra（`pip install "stata-code[mcp]"`），从而保证 `stata-code-mcp` 在 `PATH` 上可用，并且能导入 MCP SDK。和其它前端一样，需要 Stata 17+ 和有效的 Stata 许可证。
+If the extension or an MCP client cannot find the server, run
+`stata-code doctor --no-stata-probe` in the same Python environment. It reports
+whether `stata-code-mcp` is on `PATH` and suggests absolute-path or
+`python -m stata_code.mcp` fallbacks for GUI clients whose `PATH` differs from
+your shell. It also reads common MCP config files in the current workspace and
+user config directories so you can see whether a client is already wired to
+`stata-code`.
 
-#### Cell 与 section 约定
+#### Cell and section conventions
 
-扩展识别 `.do` 文件里两类互补的结构标记。二者可以混用在同一个文件里，互不冲突：
+The extension recognizes two complementary structural markers inside `.do` files. Either can be mixed in the same file; they do not conflict.
 
-| 标记 | 用途 | 示例 |
+| Marker | Purpose | Example |
 | --- | --- | --- |
-| `* %% [标题]` | Cell 边界。每个标记有一个 **▶ Run Cell** code-lens；"Run Cell" 提交该标记到下一个标记之间的内容。与 `kylebutts/vscode-stata` 的 Jupyter 风格 cell 约定兼容。 | `* %% 02 model fit` |
-| `**# 标题` … `**###### 标题` | Section 标题，1–6 级。每个标题有一个 **▶ Run Section** code-lens，并进入 Outline 视图。"Run Section" 提交该标题到下一个同级或更高级标题之间的内容，与 `ZihaoVistonWang.stata-all-in-one` 的层级执行模型一致。 | `**## DiD specification` |
+| `* %% [title]` | Cell boundary. Each marker gets a **▶ Run Cell** code-lens; "Run Cell" submits the lines between this marker and the next one. Compatible with the Jupyter-style cell convention used by `kylebutts/vscode-stata`. | `* %% 02 model fit` |
+| `**# title` … `**###### title` | Section heading, 1–6 levels deep. Each heading gets a **▶ Run Section** code-lens and contributes to the Outline view. "Run Section" submits the heading through the next equal- or higher-level heading, matching the hierarchical execution model from `ZihaoVistonWang.stata-all-in-one`. | `**## DiD specification` |
 
-`program define … end` 代码块也会出现在 Outline 里，嵌套在所属 section 之下。
+`program define … end` blocks are also surfaced in the Outline, nested under whichever section contains them.
 
-如果扩展或 MCP client 找不到 server，请在同一个 Python 环境里运行
-`stata-code doctor --no-stata-probe`。它会报告 `stata-code-mcp` 是否在
-`PATH` 上，并提示 GUI client 常见的绝对路径或 `python -m stata_code.mcp`
-兜底配置。它也会读取当前 workspace 和用户目录里常见的 MCP 配置文件，告诉你
-client 是否已经指向 `stata-code`。
+The extension still requires the MCP extra on your system Python (`pip install "stata-code[mcp]"`), so that `stata-code-mcp` resolves on `PATH` and can import the MCP SDK. Stata 17+ and a valid Stata license are required as for any other frontend.
 
 ---
 
-## 默认节省 token
+## Token-Economy Defaults
 
-典型的 `stata_run` 响应比现有 MCP server 直接返回日志和图片的方式小约 **10 倍**。核心设计有四点：
+A typical `stata_run` response is about **10x smaller** than servers that dump logs and images directly. Four design choices drive this:
 
-1. **日志默认只返回 `head` + `tail` + `ref`**。完整日志可以按需用 `get_log(ref)` 获取，也可以用 `search_log(ref, pattern)` 直接在 ref 里检索。Stata 回归日志可能有约 6,000 tokens，`stata-code` 默认约 600 tokens。
-2. **图形默认返回 refs，不内联 base64**。一个 30 KB PNG 转成 base64 约 50,000 tokens；返回 ref 可以让智能体只在真正需要渲染时再取 bytes。确实需要内联时，图形会以真正的 MCP image content block 返回 —— 视觉模型能直接看到，而不是塞在 JSON 字符串里、既烧 token 又看不见的 base64。
-3. **一次估计只描述一次**。默认（`include_results: "scalars"`）保留 `r()` / `e()` 的 scalars 和 macros，而把每个矩阵降级成只带形状的 `matrix://` stub。否则同一批数字会被编码四遍 —— `e(b)`、`e(V)` 的行列标签、`e(beta)`、`r(table)` —— 而 `results.estimation` 里其实已经有带类型的系数表了。一个 123 项的回归返回体从约 57 KB 降到约 28 KB。原始数值仍然只差一次 `get_matrix(ref)`；`include_results: "full"` 可恢复旧行为。
-4. **错误是结构化 typed errors**。智能体可以判断 `err.kind == "varname_not_found"`，而不是正则解析英文日志。
+1. **Logs return `head` + `tail` + `ref`** by default. Full logs are fetched on demand via `get_log(ref)`, or grepped in place with `search_log(ref, pattern)`. A Stata regression log can be about 6,000 tokens; `stata-code` returns about 600 by default.
+2. **Graphs return refs, not inline base64**. A 30 KB PNG can become about 50,000 base64 tokens; returning a ref avoids that unless the agent actually needs the bytes. When they are requested inline, they come back as real MCP image content blocks — viewable by a vision-capable client, rather than base64 buried in a JSON string that costs tokens and shows nothing.
+3. **Each estimation is described once.** By default (`include_results: "scalars"`) `r()` / `e()` scalars and macros are inline, while every matrix becomes a `matrix://` stub carrying just its shape. Without this, one regression ships the same numbers four times — `e(b)`, `e(V)`'s label lists, `e(beta)`, `r(table)` — on top of `results.estimation`, which already holds the typed coefficient table. A 123-term regression drops from ~57 KB to ~28 KB. Raw values stay one `get_matrix(ref)` away, and `include_results: "full"` restores the old shape.
+4. **Errors are typed**. Agents can check `err.kind == "varname_not_found"` instead of regex-parsing English logs.
 
-固定效应很多的场景还有两个开关：`include_estimation: "summary"` 保留模型层面的信息但丢掉逐项系数，`max_coefficients` 则给系数表设上限。两种情况下 `estimation.n_coefficients` 都仍然报告模型真实的项数，`coefficients_truncated` 会标记被截断 —— 所以裁剪过的表不会被误当成一个更小的模型。
+Two further knobs matter for fixed-effect-heavy work: `include_estimation: "summary"` keeps the model-level block and drops per-term rows, and `max_coefficients` caps the table. Either way `estimation.n_coefficients` reports the model's true size and `coefficients_truncated` flags the cut, so a trimmed table is never mistaken for a smaller model.
 
-例如，变量名写错时返回的是结构化错误：
+For example, a misspelled variable returns a structured error:
 
 ```json
 {
@@ -543,13 +577,13 @@ client 是否已经指向 `stata-code`。
 }
 ```
 
-当出错的命令位于你调用的脚本里（`do "analysis.do"`）时，`line` 和 `context` 指向的是**那个脚本内部**的行，`source_file` 给出文件路径 —— 智能体不需要再把文件重新读一遍去找出错行。
+When the failing command lives inside a script you invoked (`do "analysis.do"`), `line` and `context` point *inside that script* and `source_file` names it — so an agent does not have to re-read the file to find the offending line.
 
-完整 schema 见 [SCHEMA.md](SCHEMA.md)。
+The full schema is in [SCHEMA.md](SCHEMA.md).
 
 ---
 
-## 架构
+## Architecture
 
 ```text
 stata_code/
@@ -561,154 +595,188 @@ stata_code/
 │   ├── runner.py      # in-process execute(); collects everything via sfi
 │   └── _pool.py       # subprocess workers for public API / MCP hard timeouts
 ├── mcp/
-│   └── server.py      # MCP server (23 tools)
+│   ├── server.py      # MCP server (23 tools)
+│   └── ...
+├── core/console.py    # console (batch) backend — Stata 13+, no pystata
 └── kernel/
     └── kernel.py      # Jupyter kernel
 ```
 
-`runner.py` 是唯一直接接触 `pystata` 的地方。包级 Python API 和 MCP server 会先走 `_pool.py`，由隔离的 worker subprocess 调用 `runner.execute()`；Jupyter kernel 为了 notebook 交互性仍使用 in-process runner。
+`runner.py` is the only place that directly talks to `pystata`. The public Python API and MCP server route calls through `_pool.py`, whose workers call `runner.execute()` in an isolated subprocess; the Jupyter kernel uses the in-process runner for notebook interactivity.
 
 ---
 
-## 对比
+## Comparison
 
-| | stata-code | SepineTam/stata-mcp | hanlulong/stata-mcp | nbstata |
-| --- | --- | --- | --- | --- |
-| 许可证 | **MIT** | AGPL-3.0 | MIT | GPL-3.0 |
-| 独立 MCP | ✓ | ✓ | 与 VS Code 捆绑 | — |
-| Jupyter kernel | ✓ | — | — | ✓ |
-| 统一结果格式 | ✓ ([SCHEMA.md](SCHEMA.md)) | per-tool | per-tool | per-tool |
-| 默认节省 token | ✓ (log refs, graph refs) | — | — | — |
-| 结构化错误和建议 | ✓ (35 kinds) | — | — | — |
-| 多 session | ✓ (Stata frames) | partial | — | — |
-| 生态成熟度 | early | ✓ (statamcp.com, cookbook) | ✓ (11k installs) | ✓ |
+| | stata-code | SepineTam/stata-mcp | hanlulong/stata-mcp | stata-all-in-one | nbstata |
+| --- | --- | --- | --- | --- | --- |
+| License | **MIT** | AGPL-3.0 | MIT | MIT | GPL-3.0 |
+| Standalone MCP | ✓ | ✓ | bundled with VS Code | — (bespoke HTTP + copy-paste) | — |
+| Jupyter kernel | ✓ | — | — | — | ✓ |
+| Unified result schema | ✓ ([SCHEMA.md](SCHEMA.md)) | per-tool | per-tool | raw log to the agent | per-tool |
+| Typed errors + suggestions | ✓ (35 kinds) | — | — | — | — |
+| Token-economy defaults | ✓ (log refs, graph refs) | — | — | — | — |
+| Command-safety guard | ✓ (`shell`/`erase`/`rmdir`/`!`) | ✓ (27-rule) | — | — | — |
+| Bash / plain-terminal CLI | ✓ (`stata-code run`) | ✓ | — | — | — |
+| One-command client setup | ✓ (`stata-code setup`) | ✓ (`install --all`) | bundled | — | — |
+| Static pre-run lint | ✓ (`lint_do`) | — | — | — | — |
+| Stata 13–16 (no pystata) | ✓ (console backend) | ✓ | — | ✓ (COM/dylib) | — |
+| Zero-Python install | ✓ (standalone binary) | — | — | ✓ (VS Code-native) | — |
+| Human IDE polish (data viewer, inline graphs) | data viewer ✓; graphs growing | — | ✓ | ✓ (strongest) | ✓ |
+| Multi-session | ✓ (Stata frames) | partial | — | — | — |
+| Mature ecosystem | early | ✓ (statamcp.com) | ✓ (11k installs) | ✓ (distributor-backed) | ✓ |
 
-`stata-code` 是这个问题空间里更年轻的、MIT 许可证的、agent-native 的替代方案。AGPL 方案里，SepineTam 的 `stata-mcp` 目前更成熟；`stata-code` 的目标是服务那些不能接受 copyleft 传染、又需要结构化智能体接口的场景。
+`stata-code` owns the **agent-native, typed-contract** lane: one structured
+`RunResult` schema across MCP, Jupyter, VS Code, and a plain-terminal CLI; a
+35-kind error taxonomy with recovery contracts; token-economy refs; and now a
+console backend (Stata 13+) plus a zero-Python binary. Editor-first tools like
+`stata-all-in-one` lead on human IDE polish and hand the agent raw log text;
+`stata-code` matches their onboarding/version reach while keeping the typed
+execution contract they don't have. See
+[docs/competitive-landscape.md](docs/competitive-landscape.md) for the full
+teardown.
 
-### 和直接调用 Stata 命令行比
+### Versus calling the Stata CLI directly
 
-先把话说明白：**你完全可以不装任何工具，直接从 shell 调 Stata。** 大多数 Stata
-安装都自带一个命令行可执行文件，一次性执行的场景下它挺好用，没必要为此引入依赖：
+To be clear up front: **you can drive Stata from a shell with no tooling at all.**
+Most Stata installs ship a command-line executable, and for one-shot execution it
+is perfectly good — no reason to add a dependency:
 
 ```bash
 /Applications/Stata/StataMP.app/Contents/MacOS/stata-mp -b do analysis.do
 printf 'sysuse auto, clear\nsummarize mpg\nexit, clear\n' | stata-mp -q
 ```
 
-值得知道的是这条路会在哪里失效。下面两列跑的是**同一个 Stata 二进制、同一份日志**
-（`stata-code` 用的是 `--backend console`），差别只在于外面那层包装：
+What's worth knowing is where that path breaks down. Both columns below drive the
+**same Stata binary and parse the same log** (`stata-code` via `--backend console`);
+the only difference is the wrapper around it:
 
-| | 裸 `stata-mp -b` | `stata-code run` |
+| | plain `stata-mp -b` | `stata-code run` |
 | --- | --- | --- |
-| 出错时的退出码 | **`0`** —— 静默失败 | `1` |
-| 怎么知道出了错 | 自己 grep 日志里的 `r(111);` | `ok=False`、`rc=111` |
-| 错误分类 | 无 | `[varname_not_found]`（共 35 类） |
-| 修复建议 | 无 | "Run `describe` to list available variables" |
-| 取回归系数 | 从对齐的 ASCII 表里抠 | `e.scalars["r2"] → 0.6515312529087511`（float） |
-| 跨调用保持数据 | 不能 | `run --daemon`（见下节） |
+| Exit code on error | **`0`** — fails silently | `1` |
+| How you learn it failed | grep the log for `r(111);` yourself | `ok=False`, `rc=111` |
+| Error classification | none | `[varname_not_found]` (35 kinds) |
+| Recovery hint | none | "Run `describe` to list available variables" |
+| Getting a coefficient | scrape the aligned ASCII table | `e.scalars["r2"] → 0.6515312529087511` (float) |
+| State across calls | no | `run --daemon` (see below) |
 
-第一行是最容易吃亏的地方：Stata 批处理模式**即使代码报错也返回退出码 0**。
-在自动化循环里，agent 看到 `exit 0` 就会继续往下走，把失败的结果当成有效结果用。
+The first row is the one that bites: Stata's batch mode **returns exit code 0 even
+when the code errors out**. In an automated loop, an agent sees `exit 0`, moves on,
+and treats a failed run's output as valid.
 
-选择建议：
+Rule of thumb:
 
-- **一次性执行**（"跑一下这个 do 文件给我看结果"）—— 裸命令行就够了，别过度设计。
-- **脚本 / CI**（需要靠退出码判断成败）—— 用 `stata-code run`，最小代价换到可靠信号。
-- **迭代式分析**（多轮改设定、读中间结果、基于 `e()` 决定下一步）—— 用
-  `run --daemon` 或走 MCP，否则无状态和文本解析这两个问题会在多轮里叠加放大。
+- **One-shot execution** ("run this do-file and show me the output") — the plain
+  CLI is fine; don't over-engineer it.
+- **Scripts / CI** (anything that branches on success) — use `stata-code run` and
+  get a trustworthy signal for near-zero cost.
+- **Iterative analysis** (many rounds, reading intermediate results, deciding the
+  next step from `e()`) — use `run --daemon` or MCP; otherwise statelessness and
+  text-scraping compound round over round.
 
-> 不加 `--daemon` 时，`stata-code run` **每次调用都起一个新进程**：同一次调用里的
-> 多个 `-e` 共享 session，但进程退出后内存里的数据就没了。加上 `--daemon` 之后
-> 数据会留在常驻进程里，详见 [会话 daemon](#会话-daemon跨调用保持数据)。
+> Without `--daemon`, `stata-code run` **starts a fresh process per invocation**:
+> multiple `-e` snippets in one call share a session, but in-memory data is gone
+> once the process exits. With `--daemon` the data stays in a resident process —
+> see [the session daemon](#the-session-daemon-state-across-invocations).
 
 ---
 
-## 路线图
+## Roadmap
 
-### 已完成（当前代码树）
+### Done (current tree)
 
 - v1.0 result schema ([SCHEMA.md](SCHEMA.md))
-- 基于 `pystata` 的 runner，原生类型化的 `r()`、`e()` 和矩阵
-- 通过 Stata frames 支持多 session（`session_id` 接受 `[A-Za-z0-9_-]+`；例如 `model-a` 这类 id 会在内部映射到合法的私有 frame 名，但返回结果仍回显公开 id）
-- 常驻会话 daemon（`stata-code daemon`、`run --daemon`）：多次 CLI 调用共享同一个活的 Stata 会话，走 mode-0600 Unix socket，支持空闲自动退出
-- 行级错误归属：line number、context、commands_executed
-- 图形捕获：`png` / `svg` / `pdf` + ref store，并记录来源命令归属
-- 日志截断 + ref store
-- 警告抽取：5 类 + 通用 notes
-- 35 类错误分类法 + 标准化建议，以及机器可读的 `recovery` 判定（可重试 / 需改代码 / 需人工介入）
-- MCP server：23 个工具，覆盖执行、notebook 导航 / 检索 / 原子化编辑、运行索引（`list_runs`）、日志检索（`search_log`）、数据集检查（`inspect_data`）、静态检查（`lint_do`）、无需 Stata 的变量标签编辑（`set_variable_labels`）和包安装（`install_package`）
-- 命令安全护栏：`shell`、`winexec`、`erase`、`rm`、`rmdir`、`!` 等 OS 逃逸 / 删除文件命令在执行前被拦截；可通过 `STATA_CODE_COMMAND_POLICY` / `STATA_CODE_POLICY_ALLOW` / `STATA_CODE_POLICY_BLOCK` 配置
-- Bash / 终端入口：`stata-code run`（`.do` 文件、`-e` 片段或 stdin）打印同一套结构化 `RunResult`，任何能调用 shell 的 agent 都可消费；`stata-code lint` 运行静态检查；`stata-code setup` 写入 MCP 客户端配置
-- Console（批处理）后端（`core/console.py`、`--backend console`、`run_console()`）：驱动 Stata 命令行、把日志解析成同一套带类型的 `RunResult`，支持 **Stata 13+ 且无需 pystata**
-- 零 Python 独立二进制（`scripts/build_standalone.py` + CI 工作流模板 `packaging/standalone.github-workflow.yml`）；配合 `--backend console` 是完全不依赖 Python 的一条龙
-- VS Code 一键上手：扩展可自动在工作区创建 `.venv` 并安装 server（命令面板：“Stata: Set Up MCP Server”）
-- 中文快速上手指南：[docs/quickstart.zh.md](docs/quickstart.zh.md)
-- Jupyter kernel：接入 v1.0 pipeline，kernel logo 已随 wheel 一起打包
-- 返回体预算：`include_results`（默认把矩阵降级为 `matrix://` stub）、`include_estimation`、`max_coefficients`，需要原始数值时用 `get_matrix(ref)` 按需拉取
-- 公共 Python API 和 MCP server 的 subprocess-backed 硬超时与取消：`timeout_ms`（现已成为 `stata_run` 的正式入参，并且把排队时间也计入预算 —— 同一 session 冲突时返回 `rc=-5` / `session_busy`，不再无限阻塞）、`cancel(session_id)`、MCP `cancel_session`
-- 长任务后台执行：`run_in_background` 立即返回 job id，用 `stata_run_status`（可 `wait_ms` 有界阻塞）和 `list_background_runs` 轮询
-- `do` / `run` 脚本内部的报错定位：`error.line` 和 `error.context` 落在被调用文件内，`error.source_file` 给出文件路径；失败的运行同样带有完整可检索的 log
-- log 句柄卫生：失败运行泄漏的 log 句柄会被自动关闭（`auto_close_logs`），中途 abort 的脚本不会让该 session 后续每次运行都以 r(604) 失败
-- 生成文件上报：`result.outputs` 列出每次运行写出的表格、导出文件和数据集，与 run bundle 选项无关
-- `.ipynb` 单 cell 修复闭环：`notebook_outline` / `notebook_get_cell` / `notebook_edit_cell`，并通过 `expected_source` 做乐观并发控制；`stata_run` 回显 `origin_cell_id`
-- 持久化 run bundle + `list_runs`：按 cell / origin / session / since / ok 查询 `manifest.json`，并用 limit / offset 翻页
-- 只读 `stata-code doctor` / `verify` 诊断：检查 package 版本、extras、
-  `pystata` 发现、console scripts、client 配置提示，以及可选的实时 Stata
-  版本探测
-- 经济学实证工作流层：现代 DiD、IV/弱工具变量、RDD、表格导出、data-MCP handoff、跨包/跨栈 parity audit 的 skill references 和 cookbook examples
-- 从 `schema.py` 自动生成 JSON Schema 工件：[`schema/run_result.schema.json`](schema/run_result.schema.json)
-- VS Code 扩展已发布到 Marketplace [`brycewang-stanford.stata-code-vscode`](https://marketplace.visualstudio.com/items?itemName=brycewang-stanford.stata-code-vscode)：语法高亮、section outline/navigation、code-lens cell/section runner、七视图侧边栏（sessions / last result / data 变量浏览器 / run history / logs / graphs / outputs）、状态栏、补全、保守变量重命名、诊断、MCP 子进程
-- VS Code 扩展里不依赖 Stata 的 `.dta` 数据浏览器（格式 113–115 与 117–121，依据 StataCorp 公开的格式文档实现；Stata 7 及更早的 102–111 只读）：随机读取浏览几个 GB 的文件、Stata `if` 行筛选（支持变量缩写和 `L.` `F.` `D.` `S.` 时间序列算子）、多键排序、单变量汇总、选区复制、CSV 与 codebook 导出
-- 不依赖 Stata 的标签编辑：变量标签、值标签、变量挂接的值标签和数据集标签，可在浏览器里手动改（可撤销），也可通过 MCP 工具 `set_variable_labels` 和 `set_value_labels` 批量改。定长字段原地覆写；修改值标签集或数据集标签时先写出一份新文件再原子替换。已在所有支持的格式上用 Stata 18 核对（`datasignature` 和 `notes` 不变，`label list` 和 `describe` 显示修改结果）
-- 扩展同时发布到 [Open VSX](https://open-vsx.org/)，供 Cursor、Windsurf、VSCodium 安装
-- Clean-room 许可证策略 ([LICENSE-POLICY.md](LICENSE-POLICY.md))
+- `pystata`-based runner with native-typed `r()`, `e()`, and matrices
+- Multi-session via Stata frames (`session_id` accepts `[A-Za-z0-9_-]+`; ids such as `model-a` are mapped to private legal frame names internally while the public id is echoed back)
+- Resident session daemon (`stata-code daemon`, `run --daemon`) so CLI invocations share one live Stata session over a mode-0600 Unix socket, with idle retirement
+- Per-line error attribution: line number, context, commands_executed
+- Graph capture: `png` / `svg` / `pdf` with ref store and source-command attribution
+- Log truncation with ref store
+- Warning extraction: 5 categories + generic notes
+- 35-kind error taxonomy with canonical suggestions and a machine-readable `recovery` verdict (retriable / needs-code-change / needs-user-input)
+- MCP server: 23 tools, including notebook navigation / search / atomic edits, the run-bundle index (`list_runs`), log grep (`search_log`), dataset inspection (`inspect_data`), static linting (`lint_do`), Stata-free variable-label editing (`set_variable_labels`), and package installation (`install_package`)
+- Command-safety guard: OS-escape / file-deletion commands (`shell`, `winexec`, `erase`, `rm`, `rmdir`, `!`) are blocked before Stata runs; configurable via `STATA_CODE_COMMAND_POLICY` / `STATA_CODE_POLICY_ALLOW` / `STATA_CODE_POLICY_BLOCK`
+- Bash / plain-terminal surface: `stata-code run` (a `.do` file, `-e` snippets, or stdin) prints the same structured `RunResult` any agent that can shell out can consume; `stata-code lint` runs the linter; `stata-code setup` writes MCP client configs
+- Console (batch) backend (`core/console.py`, `--backend console`, `run_console()`): drives the Stata command-line executable, parses the log into the same typed `RunResult`, and supports **Stata 13+ with no pystata**
+- Zero-Python standalone binary ([`scripts/build_standalone.py`](scripts/build_standalone.py) + CI workflow template [`packaging/standalone.github-workflow.yml`](packaging/standalone.github-workflow.yml)); with `--backend console` it is a fully Python-free path to typed results
+- One-click VS Code onboarding: the extension offers to create a workspace `.venv` and install the server (command palette: “Stata: Set Up MCP Server”)
+- Jupyter kernel: rewired to the v1.0 pipeline, kernel logos bundled
+- Result-payload budget: `include_results` (matrices become `matrix://` stubs by default), `include_estimation`, and `max_coefficients`, with `get_matrix(ref)` to pull raw values on demand
+- Subprocess-backed hard timeout and cancellation for the public Python API and MCP server: `timeout_ms` (now an advertised `stata_run` argument, and it budgets queueing too — contention returns `rc=-5` / `session_busy` instead of blocking), `cancel(session_id)`, and MCP `cancel_session`
+- Background execution for multi-minute jobs: `run_in_background` returns a job id; `stata_run_status` (with a bounded `wait_ms`) and `list_background_runs` poll it
+- Error localization inside `do`/`run` scripts: `error.line` + `error.context` resolve within the invoked file and `error.source_file` names it; a failed run still carries a full searchable log
+- Log-handle hygiene: handles leaked by a failed run are closed automatically (`auto_close_logs`), so an aborted script cannot make every later run in that session fail with r(604)
+- Generated-file reporting: `result.outputs` lists the tables, exports and datasets each run wrote, independent of the run-bundle options
+- Per-cell repair loop on `.ipynb` via `notebook_outline` / `notebook_get_cell` / `notebook_edit_cell` with optimistic-concurrency `expected_source` guards and `origin_cell_id` echo on `RunResult`
+- Persistent run bundles + `list_runs` query over `manifest.json` files (filter by cell / origin / session / since / ok; page with limit / offset)
+- Read-only `stata-code doctor` / `verify` diagnostics for package version,
+  extras, `pystata` discovery, console scripts, client hints, and optional live
+  Stata version probing
+- Economist workflow layer: skill references and examples for modern DiD,
+  IV/weak-IV, RDD, table export, data-MCP handoff, and cross-stack parity
+  audits
+- JSON Schema artifact auto-generated from `schema.py`: [`schema/run_result.schema.json`](schema/run_result.schema.json)
+- VS Code extension published to the Marketplace as [`brycewang-stanford.stata-code-vscode`](https://marketplace.visualstudio.com/items?itemName=brycewang-stanford.stata-code-vscode): syntax highlighting, section outline/navigation, code-lens cell and section runners, seven-view sidebar (sessions / last result / data variables / run history / logs / graphs / outputs), status bar, completions, conservative variable rename, diagnostics, MCP child-process spawn
+- Stata-free `.dta` data viewer in the VS Code extension (formats 113–115 and 117–121, written from StataCorp's published format documentation): random-access browsing of multi-gigabyte files, Stata `if` row filter, multi-key sort, per-variable summaries, range copy, CSV and codebook export
+- Stata-free label editing: variable labels, value labels, the value label attached to a variable and the dataset label, by hand in the viewer (with undo) or in bulk through the `set_variable_labels` and `set_value_labels` MCP tools. Fixed-width fields are overwritten in place; a change to a value-label set or to the dataset label writes a new copy and swaps it in atomically. Checked against Stata 18 on every supported format (`datasignature` and `notes` unchanged; `label list` and `describe` show the edit)
+- Extension also published to [Open VSX](https://open-vsx.org/) for Cursor, Windsurf and VSCodium
+- Clean-room license policy ([LICENSE-POLICY.md](LICENSE-POLICY.md))
 
-### 下一步
+### Next Up
 
-- 长任务的流式 / 增量进度（`log.complete:false`、部分日志行）。v0.11 的 `run_in_background` 已经让 20 分钟的 `boottest` / `csdid` 不再阻塞调用方，但运行中的任务在结束前仍然不汇报任何中间结果
-- Jupyter kernel 的硬超时 / 取消（从进程内 runner 迁到 subprocess pool，或等价方案）
-- Console 后端：图形捕获和更完整的矩阵覆盖（目前只物化估计相关矩阵的数值；状态按次调用）
-- 向编辑器优先的工具看齐的 IDE 体验：内联图形渲染 + DPI 导出，以及可选的“附着到正在运行的 Stata”后端
-- 数据浏览器：编辑数据集标签和值标签（它们在文件里是变长的，和变量标签不同），行筛选里的变量缩写和时间序列算子
-- 把可靠性 / token [基准测试](benchmarks/)结果（typed contract 对比 raw-log 工具）作为证据发布，而不是只做声明
-- **v1.0** —— 稳定 schema，覆盖更广的 Stata edition
+- Streaming / incremental progress for long runs (`log.complete:false`, partial log lines). v0.11's `run_in_background` already unblocks the caller for 20-minute `boottest` / `csdid` jobs, but a running job still reports nothing until it finishes
+- Hard timeout / cancellation for the Jupyter kernel (move it from the direct in-process runner to the subprocess pool, or an equivalent)
+- Console backend: graph capture and richer matrix coverage (values currently materialized for the estimation matrices; state is per-call)
+- Human IDE polish to match editor-first tools: inline graph rendering + DPI export, and an optional "attach to a running Stata" backend
+- Data viewer: editing the dataset label and value labels (both are variable-length in the file, unlike variable labels), variable abbreviations and time-series operators in the row filter
+- Publish the reliability/token [benchmark](benchmarks/) results (typed contract vs. raw-log tools) as evidence, not a claim
+- **v1.0** — Stable schema, broader Stata edition coverage
 
-明确不做的范围见 [SCHEMA.md §7](SCHEMA.md)。
+See [docs/competitive-landscape.md](docs/competitive-landscape.md) for how these
+priorities line up against comparable tools, and [SCHEMA.md §7](SCHEMA.md) for
+explicitly out-of-scope items.
 
 ---
 
-## 测试
+## Testing
 
 ```bash
 pip install -e ".[dev,mcp,kernel]"
-pytest                              # 完整测试集；本机有 Stata 时包含真实 Stata 集成测试
-pytest -m "not stata_required"      # CI 子集，不需要 Stata
-pytest -m "stata_required" -v       # 仅 Stata 集成测试
+pytest                              # full suite, including Stata tests when Stata is available
+pytest -m "not stata_required"      # CI subset; no Stata needed
+pytest -m "stata_required" -v       # real-Stata integration tests only
 ```
 
-`stata_required` marker 标记真实 Stata 集成测试。CI 使用 `pytest -m "not stata_required"`，因此不会收集这些测试。本地没有 Stata 时，这些测试也会用 `"pystata / Stata 17+ not available"` 信息 cleanly skip。
+The `stata_required` marker tags the real-Stata integration tests. CI uses `pytest -m "not stata_required"` so it does not collect them. Locally without Stata, those tests skip cleanly with the `"pystata / Stata 17+ not available"` message.
 
 ---
 
-## 贡献
+## Contributing
 
-- 提 PR 前请先读 [LICENSE-POLICY.md](LICENSE-POLICY.md)。
-- 第一个 PR description 里请加一行 acknowledgement，模板在 policy 文件里。
-- 新增 schema field 或 runner 行为时必须补测试。
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the
+development setup, the checks CI runs, and PR guidelines. In short:
+
+- Read [LICENSE-POLICY.md](LICENSE-POLICY.md) before opening a PR.
+- Add a one-line acknowledgement to your first PR description; the template is in the policy file.
+- Tests are required for any new schema field or runner behavior.
+
+Bug reports and support questions go through
+[GitHub issues](https://github.com/brycewang-stanford/stata-code/issues);
+security reports go through [SECURITY.md](SECURITY.md).
 
 ---
 
-## 许可证
+## License
 
-代码使用 [MIT](./LICENSE)。[LICENSE-POLICY.md](LICENSE-POLICY.md) 说明本项目如何处理和其他 Stata 项目的关系。
+The code is licensed under [MIT](./LICENSE). [LICENSE-POLICY.md](LICENSE-POLICY.md) explains how this project relates to other Stata projects.
 
-## 商标声明
+## Trademark Notice
 
-Stata 是 StataCorp LLC 的注册商标。本项目是独立项目，不隶属于 StataCorp，也未获得 StataCorp 背书。
+Stata is a registered trademark of StataCorp LLC. This project is independent and not affiliated with or endorsed by StataCorp.
 
-## 致谢
+## Acknowledgements
 
-本项目参考和学习的 Stata 工具生态整理在 [References-tools.md](References-tools.md)。其中列出的项目保留各自的许可证和作者归属；复用前请查看对应仓库。
+The Stata tooling landscape that this project builds on and learns from is surveyed in [References-tools.md](References-tools.md). All listed projects retain their own licenses and authorship; please consult each repository before reuse.
 
 ---
 
@@ -729,17 +797,17 @@ Stata 是 StataCorp LLC 的注册商标。本项目是独立项目，不隶属�
 <table>
   <tr>
     <td align="center">
-      <a href="https://copaper.ai"><img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/partners/copaper-qrcode.png" alt="访问 copaper.ai" width="160" /></a><br/>
-      <strong>访问 <a href="https://copaper.ai">copaper.ai</a></strong>
+      <a href="https://copaper.ai"><img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/partners/copaper-qrcode.png" alt="Visit copaper.ai" width="160" /></a><br/>
+      <strong>Visit <a href="https://copaper.ai">copaper.ai</a></strong>
     </td>
     <td align="center">
-      <img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/partners/copaper-wechat.jpg" alt="CoPaper.AI 微信" width="160" /><br/>
-      <strong>微信公众号：CoPaper.AI</strong>
+      <img src="https://raw.githubusercontent.com/brycewang-stanford/stata-code/main/branding/partners/copaper-wechat.jpg" alt="CoPaper.AI WeChat" width="160" /><br/>
+      <strong>WeChat: CoPaper.AI</strong>
     </td>
   </tr>
 </table>
 
-<sub>由 <a href="https://copaper.ai"><strong>CoPaper.AI</strong></a> 维护，孵化于 <a href="https://sccei.fsi.stanford.edu/reap"><strong>Stanford REAP / SCCEI</strong></a> · 实证研究 AI 助手</sub>
+<sub>Maintained by <a href="https://copaper.ai"><strong>CoPaper.AI</strong></a>, incubated at <a href="https://sccei.fsi.stanford.edu/reap"><strong>Stanford REAP / SCCEI</strong></a> · AI Assistant for Empirical Research</sub>
 
 </div>
 
