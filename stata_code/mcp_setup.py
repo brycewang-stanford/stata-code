@@ -14,12 +14,16 @@ can never corrupt a user's config.
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import sys
+import sysconfig
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 SERVER_KEY = "stata-code"
+SERVER_SCRIPT = "stata-code-mcp"
 
 SchemaKind = Literal["mcpServers", "servers"]
 
@@ -58,15 +62,49 @@ class ChangeReport:
 def resolve_server_command(python: str | None = None) -> list[str]:
     """Resolve the argv that launches the MCP server.
 
+    The client that reads the config usually has a different PATH from the
+    shell that wrote it (a macOS app started from the Dock does not see
+    Homebrew), so the first element is an absolute path whenever one can be
+    found.
+
     With ``python`` given, use ``<python> -m stata_code.mcp`` so a specific
-    interpreter / virtualenv is pinned. Otherwise prefer an absolute
-    ``stata-code-mcp`` on PATH (robust when a GUI client has a thin PATH),
-    falling back to the bare command name.
+    interpreter / virtualenv is pinned. Otherwise use ``stata-code-mcp`` from
+    PATH, then from the directories this install puts its scripts in, then
+    ``<this interpreter> -m stata_code.mcp``. The bare command name is left
+    only for a frozen binary, which has no interpreter to name.
     """
     if python:
-        return [python, "-m", "stata_code.mcp"]
-    found = shutil.which("stata-code-mcp")
-    return [found or "stata-code-mcp"]
+        return [_absolute_command(python), "-m", "stata_code.mcp"]
+    found = shutil.which(SERVER_SCRIPT) or shutil.which(
+        SERVER_SCRIPT, path=os.pathsep.join(_own_script_dirs())
+    )
+    if found:
+        return [os.path.abspath(found)]
+    if sys.executable and not getattr(sys, "frozen", False):
+        return [sys.executable, "-m", "stata_code.mcp"]
+    return [SERVER_SCRIPT]
+
+
+def _absolute_command(command: str) -> str:
+    """Resolve a bare command name (``python3``) through PATH; keep paths as given."""
+    if os.path.dirname(command):
+        return command
+    found = shutil.which(command)
+    return os.path.abspath(found) if found else command
+
+
+def _own_script_dirs() -> list[str]:
+    """Directories where the running install keeps its console scripts."""
+    candidates = [
+        # The `stata-code` script that is running, when started by path.
+        os.path.dirname(sys.argv[0]) if sys.argv else "",
+        sysconfig.get_path("scripts") or "",
+        os.path.dirname(sys.executable or ""),
+    ]
+    # `pip install --user` puts scripts in a separate per-user directory.
+    user_scheme = sysconfig.get_preferred_scheme("user")
+    candidates.append(sysconfig.get_path("scripts", user_scheme) or "")
+    return list(dict.fromkeys(os.path.abspath(d) for d in candidates if d))
 
 
 def _server_entry(command: list[str], top_key: SchemaKind) -> dict[str, object]:
@@ -165,6 +203,7 @@ def claude_desktop_snippet(command: list[str]) -> str:
 __all__ = [
     "CLIENTS",
     "SERVER_KEY",
+    "SERVER_SCRIPT",
     "ChangeReport",
     "ClientSpec",
     "apply_client",

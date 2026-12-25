@@ -6,7 +6,34 @@ to semver-major.minor for the result schema (see `SCHEMA.md` §6).
 
 ## [Unreleased]
 
+## 0.19.3 — 2026-12-25
+
+MCP clients that could not find the server. A client started from the macOS
+Dock has a shorter `PATH` than a terminal, so a config that names the bare
+command `stata-code-mcp` fails with `Executable not found in $PATH` although
+the package is installed and works. The server's tools are unchanged and
+`schema_version` stays `"1.0"`. The VS Code extension already searched the
+usual directories; its version moves with the package.
+
+### Fixed
+- **`stata-code setup` wrote the bare command name when `stata-code-mcp` was
+  not on `PATH`**, the one case where a full path is needed. It now also looks
+  in the directories the running install puts its scripts in, and otherwise
+  writes `<this interpreter> -m stata_code.mcp`. A bare name given to
+  `--python` is resolved to its full path.
+- **`stata-code doctor` did not read `~/.claude.json`**, where
+  `claude mcp add --scope user` and `--scope local` write, and so reported that
+  no client was configured.
+- The `uvx` arguments in the README's JSON section and in the plugin notes
+  lacked the `[mcp]` extra, without which the server cannot start.
+
+### Added
+- **`stata-code doctor` checks the configured command**: it warns about a path
+  that no longer exists, a command that is not on `PATH`, and, on macOS, a
+  command that only a terminal can find. The hint is the exact change to make.
+
 ### Changed
+- The README's `claude mcp add` commands store the full path.
 - **README.md is now English; the Chinese README moved to `README.zh-CN.md`.**
   GitHub, PyPI and MCP directories such as Glama read `README.md`, so the
   English text is what they show. The language links at the top of both

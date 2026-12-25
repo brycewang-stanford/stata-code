@@ -777,6 +777,10 @@ class TestSessionPoolExtra:
 
 
 class TestDefaultPoolWiring:
+    def setup_method(self) -> None:
+        # Earlier test files may have left a session in the shared pool.
+        shutdown_default_pool()
+
     def teardown_method(self) -> None:
         shutdown_default_pool()
 

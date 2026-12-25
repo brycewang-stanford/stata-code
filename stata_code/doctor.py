@@ -7,7 +7,9 @@ import importlib.util
 import json
 import os
 import platform
+import shlex
 import shutil
+import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -16,6 +18,7 @@ from typing import Any, Literal
 from stata_code import __version__
 from stata_code.core._pool import pool_stata_info, shutdown_default_pool
 from stata_code.core._runtime import _candidate_pystata_paths
+from stata_code.mcp_setup import SERVER_SCRIPT, resolve_server_command
 
 Status = Literal["ok", "warn", "fail", "skip"]
 
@@ -235,7 +238,10 @@ def _console_scripts_check() -> DiagnosticCheck:
         status="warn",
         summary=f"Missing console script(s) on PATH: {', '.join(missing)}.",
         detail=detail,
-        hint="Use absolute paths from the project virtualenv in MCP/VS Code clients when PATH is unreliable.",
+        hint=(
+            "Give MCP/VS Code clients a full path instead of a command name; the "
+            f"server here is `{_join(resolve_server_command())}`."
+        ),
     )
 
 
@@ -244,26 +250,17 @@ def _client_config_check(
     workspace: str | Path | None,
     include_user_configs: bool,
 ) -> DiagnosticCheck:
-    mcp_path = shutil.which("stata-code-mcp")
+    server_command = resolve_server_command()
     config_summary = _client_config_summary(
         workspace=workspace,
         include_user_configs=include_user_configs,
     )
 
-    if mcp_path:
-        command_summary = "MCP clients can use the discovered `stata-code-mcp` command."
-        command_detail = f"command={mcp_path}"
-    else:
-        command_summary = (
-            "MCP clients should point at an absolute `stata-code-mcp` path "
-            "or `python -m stata_code.mcp`."
-        )
-        command_detail = (
-            "Claude/Cursor/VS Code configs should avoid relying on GUI PATH when "
-            "the server lives inside a project virtualenv."
-        )
+    command_summary = f"MCP clients can launch the server as `{_join(server_command)}`."
+    command_detail = f"command={_join(server_command)}"
 
     summary = command_summary
+    hint = "VS Code can also set `stataCode.pythonPath` or `stataCode.serverCommand`."
     status: Status = "ok"
     if config_summary.found:
         if config_summary.errors:
@@ -272,6 +269,12 @@ def _client_config_check(
                 f"Found {config_summary.found} MCP client config file(s); "
                 f"{config_summary.errors} could not be read as JSON."
             )
+        elif config_summary.problems:
+            status = "warn"
+            summary = "An MCP client may fail to start stata-code: " + "; ".join(
+                problem.message for problem in config_summary.problems
+            )
+            hint = " ".join(problem.fix for problem in config_summary.problems)
         elif config_summary.configured:
             summary = (
                 f"Found {config_summary.configured} MCP client config file(s) "
@@ -290,7 +293,7 @@ def _client_config_check(
         status=status,
         summary=summary,
         detail=detail,
-        hint="VS Code can also set `stataCode.pythonPath` or `stataCode.serverCommand`.",
+        hint=hint,
     )
 
 
@@ -347,11 +350,20 @@ def _format_paths(paths: list[str], *, limit: int = 6) -> str:
 
 
 @dataclass(frozen=True)
+class _LaunchProblem:
+    """A configured server command that the client may be unable to start."""
+
+    message: str
+    fix: str
+
+
+@dataclass(frozen=True)
 class _ClientConfigSummary:
     found: int
     configured: int
     errors: int
     detail: str
+    problems: tuple[_LaunchProblem, ...] = ()
 
 
 _STATA_CODE_CONFIG_MARKERS = (
@@ -370,6 +382,8 @@ def _client_config_summary(
     found = 0
     configured = 0
     errors = 0
+    problems: list[_LaunchProblem] = []
+    root = _workspace_root(workspace)
 
     for path in _candidate_client_config_paths(
         workspace=workspace,
@@ -385,9 +399,16 @@ def _client_config_summary(
             entries.append(f"{path}=invalid-json:{type(exc).__name__}")
             continue
 
-        if _json_mentions_stata_code(payload):
+        servers = _stata_code_entries(payload, root)
+        # ~/.claude.json also holds project paths and other Claude Code state,
+        # so only a server entry counts there.
+        if servers or (path.name != ".claude.json" and _json_mentions_stata_code(payload)):
             configured += 1
             entries.append(f"{path}=mentions-stata-code")
+            for scope, name, entry in servers:
+                problem = _launch_problem(path, scope, name, entry)
+                if problem is not None:
+                    problems.append(problem)
         else:
             entries.append(f"{path}=no-stata-code-entry")
 
@@ -403,7 +424,113 @@ def _client_config_summary(
         configured=configured,
         errors=errors,
         detail="; ".join(entries),
+        problems=tuple(problems),
     )
+
+
+def _workspace_root(workspace: str | Path | None) -> Path:
+    return Path.cwd() if workspace is None else Path(workspace).expanduser()
+
+
+def _stata_code_entries(
+    payload: Any, root: Path
+) -> list[tuple[str | None, str, dict[str, Any]]]:
+    """Return ``(scope, name, entry)`` for each stata-code server in a config.
+
+    ``scope`` is the `claude mcp` scope for ~/.claude.json's per-project
+    ("local") entries and ``None`` for a top-level entry.
+    """
+    if not isinstance(payload, dict):
+        return []
+    tables: list[tuple[str | None, Any]] = [
+        (None, payload.get("mcpServers")),
+        (None, payload.get("servers")),
+    ]
+    projects = payload.get("projects")
+    if isinstance(projects, dict):
+        for key in dict.fromkeys((str(root), str(root.resolve()))):
+            project = projects.get(key)
+            if isinstance(project, dict):
+                tables.append(("local", project.get("mcpServers")))
+
+    out: list[tuple[str | None, str, dict[str, Any]]] = []
+    for scope, table in tables:
+        if not isinstance(table, dict):
+            continue
+        for name, entry in table.items():
+            if isinstance(entry, dict) and _json_mentions_stata_code(
+                [name, entry.get("command"), entry.get("args")]
+            ):
+                out.append((scope, str(name), entry))
+    return out
+
+
+#: PATH of a macOS app started from the Dock or Finder. Homebrew,
+#: ~/.local/bin and virtualenvs are not on it.
+_MACOS_APP_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
+
+
+def _launch_problem(
+    path: Path, scope: str | None, name: str, entry: dict[str, Any]
+) -> _LaunchProblem | None:
+    command = entry.get("command")
+    if not isinstance(command, str) or not command or "$" in command:
+        # URL transports have no command; `${...}` is expanded by the client.
+        return None
+    if os.path.dirname(command):
+        if not os.path.isabs(command) or os.path.exists(command):
+            return None
+        message = f"{path} points at `{command}`, which does not exist"
+    else:
+        found = shutil.which(command)
+        if found is None:
+            message = f"{path} uses the bare command `{command}`, which is not on PATH"
+        elif sys.platform == "darwin" and shutil.which(command, path=_MACOS_APP_PATH) is None:
+            message = (
+                f"{path} uses the bare command `{command}`, which an app started "
+                "from the Dock cannot find"
+            )
+        else:
+            return None
+    return _LaunchProblem(message, _launch_fix(path, scope, name, entry, command))
+
+
+def _launch_fix(
+    path: Path, scope: str | None, name: str, entry: dict[str, Any], command: str
+) -> str:
+    raw_args = entry.get("args")
+    args = [str(arg) for arg in raw_args] if isinstance(raw_args, list) else []
+    base = os.path.basename(command)
+    if base in (SERVER_SCRIPT, f"{SERVER_SCRIPT}.exe"):
+        argv = [*resolve_server_command(), *args]
+    else:
+        # `uvx`, `python`, ...: the same launcher, by its full path.
+        argv = [_find_launcher(base) or "", *args]
+    if not os.path.isabs(argv[0]):
+        return f"In {path}, set `command` to the full path of `{base}`."
+
+    if path.name == ".claude.json" and not entry.get("env") and os.name == "posix":
+        scope_flag = scope or "user"
+        quoted = shlex.quote(name)
+        return (
+            f"Run: claude mcp remove {quoted} --scope {scope_flag} && "
+            f"claude mcp add {quoted} --scope {scope_flag} -- {shlex.join(argv)}"
+        )
+    return (
+        f"In {path}, set `command` to {json.dumps(argv[0])} "
+        f"and `args` to {json.dumps(argv[1:])}."
+    )
+
+
+def _find_launcher(name: str) -> str | None:
+    """Find a launcher on PATH or in the usual per-user install directories."""
+    usual = [Path.home() / ".local" / "bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
+    found = shutil.which(name) or shutil.which(name, path=os.pathsep.join(map(str, usual)))
+    return os.path.abspath(found) if found else None
+
+
+def _join(argv: list[str]) -> str:
+    return subprocess.list2cmdline(argv) if os.name == "nt" else shlex.join(argv)
 
 
 def _candidate_client_config_paths(
@@ -411,7 +538,7 @@ def _candidate_client_config_paths(
     workspace: str | Path | None,
     include_user_configs: bool,
 ) -> list[Path]:
-    root = Path.cwd() if workspace is None else Path(workspace).expanduser()
+    root = _workspace_root(workspace)
     candidates = [
         root / ".mcp.json",
         root / ".cursor" / "mcp.json",
@@ -422,6 +549,8 @@ def _candidate_client_config_paths(
         home = Path.home()
         candidates.extend(
             [
+                # Where `claude mcp add --scope user` and `--scope local` write.
+                home / ".claude.json",
                 home / ".claude" / "mcp.json",
                 home / ".cursor" / "mcp.json",
                 home / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json",

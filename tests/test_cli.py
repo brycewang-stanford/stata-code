@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import sys
 
 import pytest
 
@@ -160,11 +162,39 @@ def test_setup_codex_snippet_is_printed_not_written(tmp_path, capsys):
 class TestMcpSetup:
     def test_resolve_command_default(self, monkeypatch):
         monkeypatch.setattr(mcp_setup.shutil, "which", lambda _: "/abs/stata-code-mcp")
-        assert mcp_setup.resolve_server_command() == ["/abs/stata-code-mcp"]
+        assert mcp_setup.resolve_server_command() == [os.path.abspath("/abs/stata-code-mcp")]
 
     def test_resolve_command_fallback(self, monkeypatch):
-        monkeypatch.setattr(mcp_setup.shutil, "which", lambda _: None)
+        # No script anywhere: name this interpreter, never a bare command that a
+        # client with another PATH cannot find.
+        monkeypatch.setattr(mcp_setup.shutil, "which", lambda _, path=None: None)
+        assert mcp_setup.resolve_server_command() == [
+            sys.executable,
+            "-m",
+            "stata_code.mcp",
+        ]
+
+    def test_resolve_command_finds_own_script_off_path(self, tmp_path, monkeypatch):
+        # `/venv/bin/stata-code setup` run without activating the venv.
+        name = "stata-code-mcp.exe" if os.name == "nt" else "stata-code-mcp"
+        script = tmp_path / "bin" / name
+        script.parent.mkdir()
+        script.touch(mode=0o755)
+        empty = tmp_path / "empty"
+        empty.mkdir()
+        monkeypatch.setenv("PATH", str(empty))
+        monkeypatch.setattr(sys, "argv", [str(script.parent / "stata-code"), "setup"])
+        assert mcp_setup.resolve_server_command() == [str(script)]
+
+    def test_resolve_command_frozen_binary_has_no_interpreter(self, monkeypatch):
+        monkeypatch.setattr(mcp_setup.shutil, "which", lambda _, path=None: None)
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
         assert mcp_setup.resolve_server_command() == ["stata-code-mcp"]
+
+    def test_resolve_command_bare_python_is_made_absolute(self, monkeypatch):
+        monkeypatch.setattr(mcp_setup.shutil, "which", lambda name: f"/abs/{name}")
+        command = mcp_setup.resolve_server_command("python3")
+        assert command == [os.path.abspath("/abs/python3"), "-m", "stata_code.mcp"]
 
     def test_resolve_command_python(self):
         assert mcp_setup.resolve_server_command("/venv/bin/python") == [

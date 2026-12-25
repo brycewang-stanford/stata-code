@@ -55,8 +55,10 @@
 **60 秒上手**（配合 [Claude Code](https://github.com/anthropics/claude-code)，无需全局安装）：
 
 ```bash
-claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-code-mcp
+claude mcp add stata-code --scope user -- "$(command -v uvx)" --from "stata-code[mcp]" stata-code-mcp
 ```
+
+（Windows PowerShell 里把 `"$(command -v uvx)"` 换成 `uvx`。）
 
 然后直接问：
 
@@ -296,14 +298,17 @@ STATA_CODE_POLICY_BLOCK=python     # 额外拦截某些命令
 
 ```bash
 # user scope —— 一次安装，本机所有 Claude Code workspace 全局可用
-claude mcp add stata-code --scope user -- stata-code-mcp
+claude mcp add stata-code --scope user -- "$(command -v stata-code-mcp)"
 
 # local scope —— 仅当前 workspace（本地 Claude 配置，不会提交到仓库）
-claude mcp add stata-code --scope local -- stata-code-mcp
+claude mcp add stata-code --scope local -- "$(command -v stata-code-mcp)"
 
 # project scope —— 写入仓库内的 ./.mcp.json，和协作者共享
+# （这里用命令名，因为完整路径只在你自己的机器上成立）
 claude mcp add stata-code --scope project -- stata-code-mcp
 ```
+
+`"$(command -v …)"` 会把完整路径写进配置。只写 `stata-code-mcp` 时，client 的 `PATH` 里必须有它；而从 macOS Dock 打开的应用看不到 Homebrew、`~/.local/bin` 和 virtualenv，server 会报 `Executable not found in $PATH`。Windows PowerShell 请改用 `(Get-Command stata-code-mcp).Source`。如果 client 启动不了 server，运行 `stata-code doctor --no-stata-probe`，它会指出是哪个配置文件有问题，并给出修复办法。
 
 接着运行 `claude`，输入 `/mcp` 确认 `stata-code` 出现并带有 23 个工具（`stata_run`, `stata_run_status`, `list_background_runs`, `stata_info`, `get_log`, `search_log`, `get_graph`, `get_matrix`, `inspect_data`, `lint_do`, `set_variable_labels`, `set_value_labels`, `install_package`, `list_sessions`, `cancel_session`, `reset_session`, `notebook_outline`, `notebook_get_cell`, `notebook_locate`, `notebook_edit_cell`, `notebook_insert_cell`, `notebook_delete_cell`, `list_runs`）。
 
@@ -321,7 +326,7 @@ claude mcp add stata-code --scope project -- stata-code-mcp
 如果不想全局 `pip install stata-code`，可以用 [`uv`](https://github.com/astral-sh/uv) 临时运行：
 
 ```bash
-claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-code-mcp
+claude mcp add stata-code --scope user -- "$(command -v uvx)" --from "stata-code[mcp]" stata-code-mcp
 ```
 
 `uvx` 会在首次启动时下载并缓存 `stata-code`。注意：`pystata` **不在 PyPI 上**，仍需要在宿主机上能找到。runner 会自动把标准 Stata 安装路径（macOS 上的 `/Applications/Stata/utilities/pystata` 等）加到 `sys.path`；如果你的 Stata 在别处，请用 env 设置 `PYTHONPATH`。
@@ -358,22 +363,28 @@ claude plugin install stata-code
 {
   "mcpServers": {
     "stata-code": {
-      "command": "stata-code-mcp"
+      "command": "/完整路径/stata-code-mcp"
     }
   }
 }
 ```
 
-如果 `stata-code-mcp` 不在 `PATH` 上，也可以以 module 方式运行：
+`stata-code setup --claude-desktop` 会打印这段配置并填好你本机的路径，`stata-code setup --cursor` 会直接写入当前项目。
+
+也可以用解释器的完整路径，以 module 方式运行：
 
 ```bash
-python -m stata_code.mcp
+/完整路径/python -m stata_code.mcp
 ```
 
 如果 `stata-code-mcp` 安装在项目内 virtualenv（推荐用于可复现环境），建议在
 client 配置里写绝对路径，例如 `/abs/path/to/.venv/bin/stata-code-mcp`。
 
 #### MCP 故障排查
+
+如果 client 报 `Executable not found in $PATH: "stata-code-mcp"`（或 `uvx`），
+说明它的 `PATH` 比你终端里的短。运行 `stata-code doctor --no-stata-probe`，
+按它给出的办法修复即可。
 
 如果 `stata_run` 返回 `adapter_crash`，并出现 `worker emitted non-JSON: '\n'`，
 请升级到 `stata-code>=0.6.4`，然后重启 MCP client，让它启动新的 server 进程。
@@ -497,9 +508,9 @@ code --install-extension brycewang-stanford.stata-code-vscode
 
 如果扩展或 MCP client 找不到 server，请在同一个 Python 环境里运行
 `stata-code doctor --no-stata-probe`。它会报告 `stata-code-mcp` 是否在
-`PATH` 上，并提示 GUI client 常见的绝对路径或 `python -m stata_code.mcp`
-兜底配置。它也会读取当前 workspace 和用户目录里常见的 MCP 配置文件，告诉你
-client 是否已经指向 `stata-code`。
+`PATH` 上，并给出 GUI client 应使用的完整命令。它也会读取当前 workspace 和
+用户目录里常见的 MCP 配置文件（包括 `~/.claude.json`），发现其中的命令无法启动时
+会给出警告。
 
 ---
 

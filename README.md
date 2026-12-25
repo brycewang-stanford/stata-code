@@ -55,8 +55,10 @@
 **Try it in 60 seconds** with [Claude Code](https://github.com/anthropics/claude-code) — no global install needed:
 
 ```bash
-claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-code-mcp
+claude mcp add stata-code --scope user -- "$(command -v uvx)" --from "stata-code[mcp]" stata-code-mcp
 ```
+
+(In Windows PowerShell, write `uvx` in place of `"$(command -v uvx)"`.)
 
 Then just ask:
 
@@ -318,14 +320,17 @@ The fastest way is the `claude mcp add` CLI. Pick a scope based on how widely yo
 
 ```bash
 # user scope — install once, available in every Claude Code workspace on this machine
-claude mcp add stata-code --scope user -- stata-code-mcp
+claude mcp add stata-code --scope user -- "$(command -v stata-code-mcp)"
 
 # local scope — only for the current workspace (your local Claude config, not committed)
-claude mcp add stata-code --scope local -- stata-code-mcp
+claude mcp add stata-code --scope local -- "$(command -v stata-code-mcp)"
 
 # project scope — written into ./.mcp.json so collaborators on this repo share it
+# (the bare name, because a full path is only right on your machine)
 claude mcp add stata-code --scope project -- stata-code-mcp
 ```
+
+`"$(command -v …)"` stores the full path. A bare `stata-code-mcp` works only while the client's `PATH` contains it, and an app started from the macOS Dock does not see Homebrew, `~/.local/bin` or a virtualenv: the server then fails with `Executable not found in $PATH`. In Windows PowerShell use `(Get-Command stata-code-mcp).Source` instead. If a client cannot start the server, `stata-code doctor --no-stata-probe` names the config entry at fault and prints the fix.
 
 Then launch `claude` and type `/mcp` to confirm `stata-code` shows up with its 23 tools (`stata_run`, `stata_run_status`, `list_background_runs`, `stata_info`, `get_log`, `search_log`, `get_graph`, `get_matrix`, `inspect_data`, `lint_do`, `set_variable_labels`, `set_value_labels`, `install_package`, `list_sessions`, `cancel_session`, `reset_session`, `notebook_outline`, `notebook_get_cell`, `notebook_locate`, `notebook_edit_cell`, `notebook_insert_cell`, `notebook_delete_cell`, `list_runs`).
 
@@ -343,7 +348,7 @@ If you want the repair loop, say so explicitly. Otherwise, treat failed runs as 
 If you prefer not to `pip install stata-code` globally, run it ephemerally through [`uv`](https://github.com/astral-sh/uv):
 
 ```bash
-claude mcp add stata-code --scope user -- uvx --from "stata-code[mcp]" stata-code-mcp
+claude mcp add stata-code --scope user -- "$(command -v uvx)" --from "stata-code[mcp]" stata-code-mcp
 ```
 
 `uvx` will resolve and cache `stata-code` on first launch. Note: `pystata` is **not** on PyPI, so it still has to be locatable on the host. The runner adds the standard Stata install path (e.g. `/Applications/Stata/utilities/pystata` on macOS) to `sys.path` automatically; if your Stata lives elsewhere, set `PYTHONPATH` in the env block.
@@ -376,16 +381,18 @@ Most non-Claude-Code MCP clients accept the same JSON snippet. Drop it into the 
 {
   "mcpServers": {
     "stata-code": {
-      "command": "stata-code-mcp"
+      "command": "/full/path/to/stata-code-mcp"
     }
   }
 }
 ```
 
-Or, when the binary is not on `PATH`, run it as a module:
+`stata-code setup --claude-desktop` prints this block with your own path filled in, and `stata-code setup --cursor` writes it into the project for you.
+
+Or run the server as a module, with the full path of the interpreter:
 
 ```bash
-python -m stata_code.mcp
+/full/path/to/python -m stata_code.mcp
 ```
 
 When `stata-code-mcp` lives inside a project virtualenv (recommended for reproducibility), point the client at the absolute path:
@@ -400,9 +407,13 @@ When `stata-code-mcp` lives inside a project virtualenv (recommended for reprodu
 }
 ```
 
-For `uvx`-only setups, set `"command": "uvx"` and `"args": ["--from", "stata-code", "stata-code-mcp"]`.
+For `uvx`-only setups, set `"command"` to the full path of `uvx` and `"args": ["--from", "stata-code[mcp]", "stata-code-mcp"]`.
 
 #### MCP troubleshooting
+
+If the client reports `Executable not found in $PATH: "stata-code-mcp"` (or
+`uvx`), its `PATH` is shorter than your shell's. Run
+`stata-code doctor --no-stata-probe` and apply the fix it prints.
 
 If `stata_run` reports `adapter_crash` with `worker emitted non-JSON: '\n'`,
 upgrade to `stata-code>=0.6.4`, then restart the MCP client so it launches a
@@ -516,11 +527,10 @@ On first activation the extension probes for `stata-code-mcp` on `PATH` (and in 
 
 If the extension or an MCP client cannot find the server, run
 `stata-code doctor --no-stata-probe` in the same Python environment. It reports
-whether `stata-code-mcp` is on `PATH` and suggests absolute-path or
-`python -m stata_code.mcp` fallbacks for GUI clients whose `PATH` differs from
-your shell. It also reads common MCP config files in the current workspace and
-user config directories so you can see whether a client is already wired to
-`stata-code`.
+whether `stata-code-mcp` is on `PATH` and the full command to give a GUI client
+whose `PATH` differs from your shell. It also reads common MCP config files in
+the current workspace and user config directories (including `~/.claude.json`),
+and warns when the command written there cannot be started.
 
 #### Cell and section conventions
 
