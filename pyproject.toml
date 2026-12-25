@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "stata-code"
-version = "0.19.2"
+version = "0.19.3"
 description = "Agent-native Stata bridge — one core, multiple frontends (MCP, Jupyter, VSCode)"
 # README.md is English (the PyPI long description); README.zh-CN.md is Chinese.
 readme = "README.md"
