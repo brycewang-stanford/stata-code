@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import os
 import socket
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -421,3 +423,17 @@ def test_cli_run_daemon_rejects_console_backend(capsys) -> None:
 
     assert rc == 2
     assert "console backend is stateless" in capsys.readouterr().err
+
+
+def test_cli_imports_without_unix_socket_servers() -> None:
+    """Windows has no ``ThreadingUnixStreamServer``; the CLI must still run there."""
+    script = (
+        "import socket, socketserver\n"
+        "del socketserver.ThreadingUnixStreamServer\n"
+        "del socket.AF_UNIX\n"
+        "from stata_code.cli import main\n"
+        "raise SystemExit(main(['daemon', 'start', '--foreground']))\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60)
+    assert proc.returncode == 2, proc.stderr
+    assert "requires AF_UNIX" in proc.stderr

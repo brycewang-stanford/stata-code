@@ -266,7 +266,12 @@ class _Handler(socketserver.StreamRequestHandler):
             pass
 
 
-class _Server(socketserver.ThreadingUnixStreamServer):
+# socketserver has no Unix server classes on Windows, and the CLI imports this module
+# on every command. ``serve`` refuses to start there, so the fallback is never used.
+_ServerBase = getattr(socketserver, "ThreadingUnixStreamServer", socketserver.ThreadingTCPServer)
+
+
+class _Server(_ServerBase):  # type: ignore[valid-type, misc]
     daemon_threads = True
     allow_reuse_address = False
 
