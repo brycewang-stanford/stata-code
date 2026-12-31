@@ -6,6 +6,12 @@ to semver-major.minor for the result schema (see `SCHEMA.md` §6).
 
 ## [Unreleased]
 
+### Fixed
+- **Every `stata-code` command crashed on Windows** with `AttributeError: module
+  'socketserver' has no attribute 'ThreadingUnixStreamServer'`, because the CLI
+  imports the daemon module, which subclassed that POSIX-only class at import.
+  `stata-code daemon` still needs Unix sockets and says so.
+
 ## 0.19.3 — 2026-12-25
 
 MCP clients that could not find the server. A client started from the macOS
